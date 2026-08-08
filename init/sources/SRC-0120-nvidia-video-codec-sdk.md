@@ -1,6 +1,8 @@
 # SRC-0120: NVIDIA Video Codec SDK and NVENC
 
 Status: complete
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
 Source tier: official vendor documentation and maintained sample source
 Publisher: NVIDIA
 Version: Video Codec SDK 13.1; samples commit aa3544dcea2fe63122e4feb83bf805ea40e58dbe
@@ -15,8 +17,8 @@ URLs:
 
 ## Relevance
 
-NVENC is an optional NVIDIA-specific hardware encoder path for Windows and
-Linux.
+NVENC is an optional NVIDIA-specific hardware encoder path for a future external
+Windows and Linux media integration.
 
 ## Documented facts
 
@@ -38,10 +40,10 @@ Linux.
 - The SDK license explicitly says that it does not grant patent rights that may
   be needed to implement or distribute video codecs.
 
-## Inferences for Fenestra
+## Inferences for a future external integration
 
-- NVENC can be a vendor fast path behind the same encoded-access-unit contract
-  used by native and software fallbacks.
+- NVENC can be a vendor fast path behind the external integration's
+  encoded-access-unit contract used by native and software fallbacks.
 - Registered GPU resources reduce possible copies only when format, device,
   synchronization, and lifetime constraints line up end to end.
 

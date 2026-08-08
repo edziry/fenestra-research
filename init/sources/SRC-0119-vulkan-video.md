@@ -1,6 +1,8 @@
 # SRC-0119: Vulkan Video encoding interfaces
 
 Status: complete
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
 Source tier: official specification and maintained specification source
 Publisher: Khronos Group
 Version: Vulkan 1.4.359 at commit 7227da108bb407f1404edc5026ab4c0a9409c6a5
@@ -14,8 +16,9 @@ URLs:
 
 ## Relevance
 
-Vulkan Video is a low-level GPU video candidate for systems whose drivers expose
-compatible Vulkan queues beside Fenestra rendering resources.
+Vulkan Video is a low-level GPU video candidate for a future external adapter on
+systems whose drivers expose compatible Vulkan queues beside Fenestra rendering
+resources.
 
 ## Documented facts
 
@@ -29,7 +32,7 @@ compatible Vulkan queues beside Fenestra rendering resources.
   maximum bitrate exactly.
 - Queue ownership and synchronization are explicit Vulkan responsibilities.
 
-## Inferences for Fenestra
+## Inferences for a future external integration
 
 - Vulkan images can avoid some API crossings only when the renderer, driver,
   video profile, image usage, format, memory, queue, and synchronization path are

@@ -1,6 +1,8 @@
 # SRC-0118: VA-API encoding and surface export
 
 Status: complete
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
 Source tier: maintained source code and API documentation
 Publisher: libva contributors
 Version: 2.24.1 at commit 710eb465c6277ee2cac3e6948767b01eebe7e77a
@@ -31,7 +33,7 @@ capabilities and exchanging surfaces with DRM-based pipelines.
   finish producer work before external reads, finish external writes before VA
   reuse, and close exported file descriptors it owns.
 
-## Inferences for Fenestra
+## Inferences for a future external integration
 
 - VA-API is a Linux platform adapter rather than a cross-platform pipeline or
   transport abstraction.
@@ -42,7 +44,7 @@ capabilities and exchanging surfaces with DRM-based pipelines.
 
 - Drivers may reject profiles, entrypoints, attributes, formats, export modes,
   or representations even when another system supports them.
-- The API does not provide Fenestra's queue, clock, congestion, permission, or
-  software-fallback policy.
+- The API does not provide an external coordinator's queue, clock, congestion,
+  permission, or software-fallback policy.
 - Hardware codec availability does not establish codec distribution or patent
   authorization.

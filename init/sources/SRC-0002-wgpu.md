@@ -58,7 +58,7 @@ renderer infrastructure.
 - A UI scene graph, vector rasterizer, text renderer, windowing system, layout
   engine, or component runtime.
 - Whether its safe public API exposes every native resource-sharing operation
-  required for capture and hardware encoding.
+  required for Fenestra-owned surface export.
 - Performance, power, device-loss, or cross-adapter behavior for Fenestra scenes.
 - Suitability of WebGPU limits for every required platform fast path.
 - The number of submissions Fenestra may keep in flight or the memory budget for
@@ -69,7 +69,7 @@ renderer infrastructure.
 - Inspect surface lifetime, device-loss cleanup, and unsafe native interop in
   `wgpu-hal`.
 - Test D3D12 and Vulkan texture export or import, fences, adapter identity, and
-  encoder interop before choosing the renderer boundary.
+  a synthetic lease consumer before choosing the renderer boundary.
 - Exercise delayed completion and resource churn in EXP-0001 and EXP-0006.
 - Compare a wgpu-centered renderer with direct D3D/Vulkan or a mature native
   renderer that exposes different interop paths.

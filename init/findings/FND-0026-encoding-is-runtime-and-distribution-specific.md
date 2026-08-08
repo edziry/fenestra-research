@@ -1,8 +1,9 @@
 # FND-0026: Encoding is runtime and distribution specific
 
 Status: complete
-Questions: RQ-0028, RQ-0029, RQ-0030, RQ-0035, RQ-0037, RQ-0038,
-RQ-0039, RQ-0050
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
+Questions: RQ-0029, RQ-0050
 Platform scope: Windows and Linux encoding
 Confidence: high
 
@@ -40,8 +41,9 @@ be distributed under the product's proposed terms.
 
 ## Architecture impact
 
-- Discover and record encoder capabilities at runtime before selecting a lane.
-- Bind support claims to exact OS, driver, GPU, codec, profile, memory, build,
-  binary source, and distribution evidence.
-- Keep recreate and bounded software fallback paths even where live
-  reconfiguration is documented.
+- A future external media integration must discover and record encoder
+  capabilities at runtime before selecting a lane.
+- Its support claims must bind to exact OS, driver, GPU, codec, profile, memory,
+  build, binary source, and distribution evidence.
+- That integration must retain recreate and bounded software fallback paths even
+  where live reconfiguration is documented.

@@ -40,6 +40,7 @@ MemFd path is the proposed bounded fallback while GPU paths are tested.
 
 ## Architecture impact
 
-- Make memory type and synchronization explicit in the raw-frame contract.
+- Make memory type and synchronization explicit in the owned-surface export
+  lease contract.
 - Measure, rather than promise, zero CPU pixel copies and direct scanout.
 - Keep fallback correctness independent of GPU fast-path availability.

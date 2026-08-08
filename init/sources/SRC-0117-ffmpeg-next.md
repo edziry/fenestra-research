@@ -1,6 +1,8 @@
 # SRC-0117: ffmpeg-next Rust bindings
 
 Status: complete
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
 Source tier: maintained source code and project documentation
 Publisher: rust-ffmpeg contributors
 Version: 9.0.0 at commit 3751e2800d5d2f0215d69031285aadebac5db8fc
@@ -29,13 +31,13 @@ operations.
 - The Rust crate uses the WTFPL. That license does not alter the licenses of the
   FFmpeg build and external libraries selected underneath it.
 
-## Inferences for Fenestra
+## Inferences for a future external integration
 
 - The binding is suitable for a bounded experiment only after proving that all
   required hardware-frame, encoder, reconfiguration, and error paths are
   exposed or can be isolated behind a small reviewed FFI adapter.
-- Maintenance status is an architecture and security-update risk if Fenestra
-  makes this crate its only route to new FFmpeg APIs.
+- Maintenance status is an architecture and security-update risk if a future
+  integration makes this crate its only route to new FFmpeg APIs.
 
 ## Limitations
 
@@ -43,4 +45,5 @@ operations.
   coverage or compatibility with every patch and configure option.
 - FFI safety, thread ownership, buffer lifetime, and shutdown remain adapter
   responsibilities.
-- This source does not select FFmpeg or this binding as Fenestra's orchestrator.
+- This source does not select FFmpeg or this binding as the future integration's
+  orchestrator.

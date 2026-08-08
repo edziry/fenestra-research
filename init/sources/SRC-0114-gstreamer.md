@@ -1,6 +1,8 @@
 # SRC-0114: GStreamer media pipeline
 
 Status: complete
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
 Source tier: maintained source code and official project documentation
 Publisher: GStreamer project
 Version: 1.28.6 at commit 2d3e05cbdad68e47d645f548899b432dc9fb4473
@@ -20,8 +22,9 @@ URLs:
 
 ## Relevance
 
-GStreamer is a candidate media orchestrator for capture, conversion, encoding,
-clocking, queueing, packetization, and transport adapters on Windows and Linux.
+GStreamer is a candidate media orchestrator for a future external capture,
+conversion, encoding, clocking, queueing, packetization, and transport
+integration on Windows and Linux.
 
 ## Documented facts
 
@@ -39,7 +42,7 @@ clocking, queueing, packetization, and transport adapters on Windows and Linux.
 - The licensing FAQ separates the LGPL framework from plugin, external codec,
   patent, and distribution considerations.
 
-## Inferences for Fenestra
+## Inferences for a future external integration
 
 - GStreamer can be compared as an off-the-shelf orchestration backend because it
   already exposes clocks, caps, queues, and hardware plugin boundaries.
@@ -50,9 +53,9 @@ clocking, queueing, packetization, and transport adapters on Windows and Linux.
 
 ## Limitations
 
-- The source does not select GStreamer over a Fenestra coordinator with direct
-  platform and codec adapters.
+- The source does not select GStreamer over a future external coordinator with
+  direct platform and codec adapters.
 - Plugin discovery, deployment, ABI compatibility, and exact license closure
   remain product and packaging work.
-- Queue primitives do not define Fenestra's frame-age, drop, recovery, or
-  cross-layer congestion policy.
+- Queue primitives do not define the external integration's frame-age, drop,
+  recovery, or cross-layer congestion policy.

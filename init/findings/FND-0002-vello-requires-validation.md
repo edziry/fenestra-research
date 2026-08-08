@@ -26,8 +26,8 @@ memory behavior, low-end GPUs, device loss, owned-surface export, and a fallback
 
 - Project status may improve quickly and must be revalidated at the tested commit.
 - An alpha label does not prove that Fenestra's bounded primitive set will fail.
-- Mature renderer candidates do not automatically satisfy capture or packaging
-  requirements either.
+- Mature renderer candidates do not automatically satisfy owned-surface export
+  or platform packaging requirements either.
 
 ## Architecture impact
 

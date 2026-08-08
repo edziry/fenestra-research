@@ -1,16 +1,18 @@
 # FND-0005: Windows capture has distinct source paths
 
 Status: complete
+Scope disposition: owned-resource export informs core; native capture evidence
+is deferred by ADR-0001
 Questions: RQ-0026, RQ-0027, RQ-0028
-Platform scope: Windows capture
+Platform scope: Windows capture and owned export boundary
 Confidence: high
 
 ## Statement
 
 Windows.Graphics.Capture, Desktop Duplication, and direct export of a
 Fenestra-owned target solve different source classes and expose different
-metadata and lifecycle. No one path establishes universal window, monitor,
-region, and owned-surface capture.
+metadata and lifecycle. No one path establishes universal window, monitor, or
+region capture together with owned-resource export.
 
 ## Evidence
 
@@ -23,9 +25,9 @@ region, and owned-surface capture.
 
 ## Analysis
 
-The capability matrix and experiments must retain separate rows for direct owned
-export, platform capture of an owned window, third-party window, monitor, output
-duplication, and region strategies.
+The active core matrix retains direct owned export as its own row. A future
+external capture goal must retain separate rows for platform capture of an owned
+window, third-party window, monitor, output duplication, and region strategies.
 
 ## Counterevidence and limitations
 
@@ -35,6 +37,6 @@ duplication, and region strategies.
 
 ## Architecture impact
 
-- Keep source adapters behind a common raw-frame contract, not a common promise
-  of source semantics.
-- Run EXP-0002 and EXP-0003 independently.
+- Run EXP-0002 only for the owned-resource export contract.
+- A future external goal may define raw-frame source adapters and run EXP-0003
+  without treating EXP-0002 as capture evidence.

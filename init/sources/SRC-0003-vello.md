@@ -37,14 +37,14 @@ glyphs, clips, transforms, and layers over wgpu textures.
 - A software fallback for devices or drivers without the required compute path.
 - Text shaping, line breaking, editing, layout, accessibility, input, windowing,
   or component semantics.
-- Stable GPU memory, glyph-cache, filter, color, HDR, capture, and encoder
+- Stable GPU memory, glyph-cache, filter, color, HDR, and owned-surface export
   interoperability behavior.
 
 ## Follow-up
 
 - Treat Vello as an experimental renderer candidate until the missing areas are
   tested against Fenestra gates.
-- Compare visual correctness, memory behavior, device recovery, capture interop,
-  and fallback cost with mature alternatives.
+- Compare visual correctness, memory behavior, device recovery, owned-surface
+  export interop, and fallback cost with mature alternatives.
 - Separate Vello scene retention from Fenestra's authoritative semantic and
   layout representations.

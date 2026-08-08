@@ -1,6 +1,8 @@
 # FND-0012: X11 and XWayland have different capture boundaries
 
 Status: complete
+Scope disposition: retained external capture and backend-security evidence;
+capture implementation deferred by ADR-0001
 Questions: RQ-0024, RQ-0026, RQ-0034, RQ-0044, RQ-0047
 Platform scope: Native X11 and XWayland
 Confidence: high
@@ -24,10 +26,10 @@ of complete Wayland desktop capture.
 
 ## Analysis
 
-A candidate native Xorg desktop source uses the root pixmap, MIT-SHM, Damage,
-and separate cursor state. A candidate individual-window source uses Composite,
-a named pixmap, and Damage. These paths require lifecycle and security tests and
-must not be reused as the Wayland desktop path.
+A future external native-Xorg desktop source could use the root pixmap, MIT-SHM,
+Damage, and separate cursor state. A future individual-window source could use
+Composite, a named pixmap, and Damage. Those paths require lifecycle and
+security tests and must not be reused as the Wayland desktop path.
 
 ## Counterevidence and limitations
 
@@ -39,7 +41,8 @@ must not be reused as the Wayland desktop path.
 
 ## Architecture impact
 
-- Separate native Xorg, XWayland, and portal capture rows.
-- Treat X11 capture and input injection as sensitive capabilities.
+- A future capture goal must separate native Xorg, XWayland, and portal rows.
+- The active X11 UI backend still treats broad observation and input injection
+  authority as a security concern.
 - Record server vendor, version, extensions, WM, compositor, and authorization
-  context for every X11 experiment.
+  context for every relevant X11 experiment.

@@ -1,6 +1,8 @@
 # SRC-0121: libvpx VP8 and VP9 software codecs
 
 Status: complete
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
 Source tier: maintained source code and project documentation
 Publisher: WebM project contributors
 Version: 1.16.0 at commit 1024874c5919305883187e2953de8fcb4c3d7fa6
@@ -17,7 +19,7 @@ URLs:
 ## Relevance
 
 libvpx is a portable CPU fallback candidate for VP8 and VP9 encoding and
-decoding when a required hardware route is absent or fails.
+decoding when a future external integration's hardware route is absent or fails.
 
 ## Documented facts
 
@@ -30,12 +32,13 @@ decoding when a required hardware route is absent or fails.
 - The repository includes a permissive software license and a separate patent
   grant with its own scope and termination language.
 
-## Inferences for Fenestra
+## Inferences for a future external integration
 
 - libvpx can provide one bounded software-fallback lane, not a universal fallback
   for every negotiated codec or receiver.
-- Fenestra must translate its timestamps, keyframe requests, frame-age policy,
-  and bitrate targets explicitly into the encoder API.
+- A future external coordinator must translate its timestamps, keyframe
+  requests, frame-age policy, and bitrate targets explicitly into the encoder
+  API.
 
 ## Limitations
 
