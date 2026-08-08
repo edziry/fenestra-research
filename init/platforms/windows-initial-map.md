@@ -3,15 +3,19 @@
 Status: active
 Workstreams: WS-03, WS-05, WS-06, WS-08, WS-09
 Questions: RQ-0011, RQ-0012, RQ-0016, RQ-0019, RQ-0021, RQ-0022,
-RQ-0025 to RQ-0034, RQ-0045, RQ-0046
+RQ-0025, RQ-0027, RQ-0028, RQ-0030, RQ-0034, RQ-0045, RQ-0051
 Last updated: 2026-08-07
 
 This map is based on Microsoft documentation in SRC-0005 to SRC-0044. It is an
 architecture hypothesis and experiment plan, not a Windows support commitment.
 
+ADR-0001 keeps owned-resource export active and defers native capture, audio,
+and encoding to a future external ecosystem goal. Their source-backed sections
+remain below as historical evidence but do not feed the initial core verdict.
+
 ## Candidate subsystem map
 
-| Fenestra responsibility | Candidate Windows family | Evidence | Status |
+| Capability or subsystem | Candidate Windows family | Evidence | Status |
 | --- | --- | --- | --- |
 | Window, event loop, focus, activation | Win32 HWND and thread message queue | SRC-0005 | documented candidate |
 | DPI and coordinate conversion | Process and thread DPI contexts plus WM_DPICHANGED | SRC-0006 to SRC-0008 | documented candidate |
@@ -25,11 +29,11 @@ architecture hypothesis and experiment plan, not a Windows support commitment.
 | Editing and IME | TSF text store | SRC-0022 to SRC-0024 | high-risk required integration |
 | Accessibility | UI Automation provider tree | SRC-0025, SRC-0026 | high-risk required integration |
 | Notifications | App notifications plus identity model | SRC-0027, SRC-0028 | optional adapter |
-| Window and monitor capture | Windows.Graphics.Capture | SRC-0029 to SRC-0031 | optional adapter and version-gated |
-| Per-output desktop capture | Desktop Duplication | SRC-0032, SRC-0033 | specialized optional adapter |
-| System and process audio | WASAPI loopback | SRC-0034, SRC-0035 | optional adapter and version-gated |
+| Window and monitor capture | Windows.Graphics.Capture | SRC-0029 to SRC-0031 | deferred external ecosystem evidence |
+| Per-output desktop capture | Desktop Duplication | SRC-0032, SRC-0033 | deferred external ecosystem evidence |
+| System and process audio | WASAPI loopback | SRC-0034, SRC-0035 | deferred external ecosystem evidence |
 | GPU sharing | NT shared handles plus keyed mutex or fence | SRC-0036 to SRC-0039 | experiment required |
-| Hardware encoding | Media Foundation or D3D12 Video Encode | SRC-0040 to SRC-0044 | optional adapter and runtime-discovered |
+| Hardware encoding | Media Foundation or D3D12 Video Encode | SRC-0040 to SRC-0044 | deferred external ecosystem evidence |
 
 ## Architectural distinctions
 
@@ -58,7 +62,8 @@ Required experiment:
 - Test same-process and cross-process targets.
 - Change click-through dynamically while preserving accessible interactive
   regions.
-- Record focus, activation, pointer, touch, pen, ordering, and capture behavior.
+- Record focus, activation, pointer, touch, pen, ordering, event routing, and
+  pointer-capture behavior.
 
 ### Composition and incremental present
 
@@ -82,19 +87,23 @@ Evidence: SRC-0022 to SRC-0026.
 
 This makes EXP-0005 a Windows architecture gate rather than a polish task.
 
-### Capture families remain separate
+### Deferred external ecosystem evidence: capture families
 
 Windows.Graphics.Capture supplies window or monitor capture through D3D11 frame
 surfaces and a session model. Desktop Duplication supplies per-output desktop
 frames with move, dirty, and cursor metadata. Neither is direct evidence for
 exporting a Fenestra-owned render target.
 
-Evidence: SRC-0029 to SRC-0033.
+Evidence: SRC-0029 to SRC-0033. These facts are retained for a future capture
+goal and do not define a core Fenestra implementation.
 
 Required result rows:
 
 - Direct export of a Fenestra offscreen target.
-- Direct tee of a Fenestra presented target.
+- Export or bounded copy from a safely shareable Fenestra presented target.
+
+Deferred future-goal rows:
+
 - Platform capture of a Fenestra window.
 - Third-party window capture.
 - Monitor capture through WGC.
@@ -105,17 +114,18 @@ Required result rows:
 
 Windows exposes shareable D3D resources and synchronization mechanisms. A shared
 handle alone does not define ownership, access rights, adapter compatibility,
-acquire and release order, or encoder acceptance. Cross-adapter resources and
-encoder-internal behavior remain measurement questions.
+acquire and release order, or compatibility with a synthetic external consumer.
+Cross-adapter resource behavior remains a core export measurement question;
+encoder acceptance remains deferred downstream evidence.
 
 Evidence: SRC-0036 to SRC-0039.
 
-### Encoding is negotiated at runtime
+### Deferred external ecosystem evidence: encoding
 
 Media Foundation distinguishes hardware and asynchronous transforms and can
 receive a DXGI device manager. D3D12 Video Encode requires querying the complete
-configuration. Fenestra cannot infer an encoder path from codec name or GPU model
-alone.
+configuration. A future external media integration cannot infer an encoder path
+from codec name or GPU model alone.
 
 Evidence: SRC-0040 to SRC-0044.
 
@@ -131,12 +141,14 @@ The first probe should compare, not assume:
    presentation.
 4. A Fenestra text engine connected to TSF and UIA versus deeper DirectWrite
    layout reuse.
-5. WGC D3D11 frames and Media Foundation as a first capture-to-encode probe,
-   while keeping DDA and D3D12 Video Encode separate candidates.
+5. D3D resource export to a bounded synthetic consumer, comparing direct
+   sharing, same-adapter copies, cross-adapter behavior, synchronization, and a
+   CPU or shared-memory fallback.
 
-D3D11 is a useful interop baseline because the recorded WGC and Media Foundation
-paths expose D3D11 integration. That is an inference to test, not a renderer
-decision.
+D3D11 is a useful export-interoperability baseline because Windows exposes
+shareable D3D11 resources and synchronization primitives. That is an inference
+to test against D3D12 or wgpu paths, not a renderer decision. WGC, Media
+Foundation, DDA, and D3D12 Video Encode remain deferred comparison evidence.
 
 ## Minimum-version question
 
@@ -155,7 +167,7 @@ Evidence: SRC-0105 and FND-0016.
 
 The product minimum stays open until:
 
-- Required scenarios are ratified.
+- Exact required-scenario fixtures and environment rows are ratified.
 - Exact API minimums are verified in source records.
 - Servicing policy and user needs are compared.
 - Packaged and unpackaged modes are tested.
@@ -166,28 +178,36 @@ The product minimum stays open until:
 
 1. EXP-0001 Windows surface, DPI, transparency, hit testing, frame pacing, and
    recovery run.
-2. EXP-0005 TSF and UIA editable control with Narrator and automation clients.
+2. EXP-0005 TSF, UIA, and global-shortcut capability with Narrator and
+   automation clients.
 3. DirectComposition versus layered-window transparency and click-through probe.
-4. EXP-0002 D3D resource tee with a complete copy and synchronization ledger.
-5. EXP-0003 WGC and DDA source-class matrix.
-6. EXP-0004 WGC to color conversion to hardware MFT, plus WASAPI clock drift and
-   backpressure.
-7. Notification identity and activation across packaged, sparse-identity, and
+4. EXP-0002 D3D resource export with a complete copy and synchronization ledger.
+5. Notification identity and activation across packaged, sparse-identity, and
    fully unpackaged modes.
-8. Device loss, resize, adapter change, session lock, RDP, and permission
+6. Device loss, resize, adapter change, session lock, RDP, and permission
    revocation fault matrix.
+
+Deferred experiments for a future external ecosystem goal:
+
+- EXP-0003 WGC and DDA source-class matrix.
+- EXP-0004 WGC to color conversion to hardware MFT, WASAPI clock drift, and
+  media backpressure.
 
 ## Open questions
 
 - Can winit expose enough lifecycle and window control without a parallel Win32
   abstraction leaking through most APIs?
 - Which transparent presentation path preserves alpha, resize behavior, latency,
-  and native capture interop?
+  and owned-resource export behavior?
 - What cross-process click-through behavior is reliable and supportable?
 - Can wgpu expose the required D3D share and synchronization paths without
   unstable internal coupling?
 - Which DirectWrite responsibilities should be reused if the cross-platform text
   engine remains authoritative?
-- Which Windows identity modes are worth supporting for notifications and
-  capture capabilities?
-- What is the bounded software and copy fallback for capture and encoding?
+- Which Windows identity modes are worth supporting for notifications?
+
+Deferred questions for a future external ecosystem goal:
+
+- Which identity modes are required for native capture capabilities?
+- What bounded software and copy fallbacks are acceptable for capture and
+  encoding?
