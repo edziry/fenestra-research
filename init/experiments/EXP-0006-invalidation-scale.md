@@ -2,34 +2,66 @@
 
 Status: proposed
 Owner: unassigned
-Questions: RQ-0013 to RQ-0019, RQ-0021, RQ-0035, RQ-0036
-Feasibility gates: FG-0004 partial, FG-0009 partial
+Questions: RQ-0005, RQ-0006, RQ-0008, RQ-0009, RQ-0013 to RQ-0019,
+RQ-0021, RQ-0035, RQ-0036
+Primary requirements: REQ-REACT-002, REQ-LAYOUT-001 to REQ-LAYOUT-004,
+REQ-TREE-001, REQ-INV-001, REQ-HIT-001, REQ-FRAME-001,
+REQ-RENDER-003, REQ-RESOURCE-001, REQ-RECOVERY-001, REQ-BP-001,
+REQ-OBS-001
+Feasibility gates: FG-0001 partial, FG-0002 partial, FG-0004 partial,
+FG-0009 partial
 
 ## Hypothesis
 
-Typed invalidation, full-rebuild fallbacks, bounded caches, and snapshot or
+Direct reactive updates, local structural reconciliation, incremental relayout,
+typed invalidation, full-rebuild fallbacks, bounded caches, and snapshot or
 command publication can remain correct and meet ratified budgets across
-representative scale and mutation workloads.
+representative sustained high-churn workloads.
 
 This experiment compares the alternatives in
 [invalidation-and-scene-alternatives.md](../architecture/invalidation-and-scene-alternatives.md).
 It must report crossovers rather than assume granular work is always faster.
 
-## Strategy lanes
+## Layout semantics conformance lane
 
-Run equivalent workloads through at least these disposable lanes:
+Conformance runs before invalidation optimization. Feed identical typed layout
+inputs into the pinned candidate engine, initially Taffy if it survives the
+dependency screen, and a bounded purpose-built reference or independently
+verified geometry oracle. Pin exact version, commit, features, platform scale,
+font inputs, rounding policy, and expected tolerances for every run.
 
-1. Full derived-state rebuild, scene rebuild, and redraw.
-2. Typed invalidation with phase queues and full redraw.
-3. Typed invalidation with one bounding damage union.
-4. Typed invalidation with a bounded merging rectangle set.
-5. Typed invalidation with fixed damage tiles.
-6. Immutable display-list segments at candidate paint boundaries.
-7. Mutable retained render primitives if a viable candidate exists.
-8. Dependency-tracked computed style or intrinsic measurement using Salsa or a
-   narrow equivalent, while side effects remain explicitly scheduled.
+The versioned corpus covers Block, Flexbox, Grid, intrinsic and min-content or
+max-content measurement, baselines, min/max constraints, percentages, aspect
+ratio, overflow and scroll containers, positioned content, nested direction and
+RTL, writing-direction effects retained by the product boundary, and
+fractional-scale rounding. It includes text, images, replaced-like custom
+widgets, nested constraints, dynamic child insertion, and resize.
 
-Each lane records identical logical mutations and uses the same renderer and
+Run the full corpus independently through every engine lane. Only after a lane
+matches the ratified geometry oracle may it participate in the `L1` to `L3`
+incremental-layout sweep. Report semantic gaps as adapted or unsupported product
+semantics; never hide them inside invalidation results or call engine agreement
+alone correctness.
+
+## Orthogonal experiment axes
+
+Keep the causes of cost separable:
+
+- `U1` full description reconciliation, `U2` direct typed slots, and `U3`
+  direct slots plus local keyed structural reconciliation.
+- `I1` full derived rebuild, `I2` explicit typed dirty phases, `I3`
+  dependency-tracked pure values, and `I4` hybrid dirty phases plus selected
+  dependency-tracked pure values.
+- `L1` full layout, `L2` merged dirty roots with intrinsic propagation, and
+  `L3` dirty roots plus memoized measurement and equality cutoffs.
+- `S1` rebuilt display list, `S2` mutable retained tree, `S3` immutable retained
+  segments, and `S4` a hybrid only if a viable candidate exists.
+- `D1` full damage, `D2` union rectangle, `D3` bounded rectangle set, and `D4`
+  fixed tiles.
+
+Run a completely full oracle lane, the complete ratified candidate lane, and
+pairwise isolation cells. Do not run or interpret the full Cartesian product.
+Every cell receives identical logical mutations and the same renderer and
 presentation configuration where the representation permits it.
 
 ## Proposed workload matrix
@@ -48,6 +80,10 @@ crossover.
 | Retained nodes | 1,000; 10,000; 100,000 |
 | Tree shape | wide; deep; balanced; repeated component subtrees |
 | Mutated nodes per epoch | 1; 0.1 percent; 1 percent; 10 percent; 100 percent |
+| Reactive writes per epoch | 1; 10; 100; 1,000; 10,000 |
+| Unique values after coalescing | 1; 10; 50; 100 percent of writes |
+| Dependency topology | shallow fanout; deep chain; diamond; local forest; deliberate cycle |
+| Structural fragment size | 1; 10; 100; 1,000; 10,000 keyed children |
 | Damaged surface area | 0.1; 1; 5; 20; 50; 100 percent |
 | Damage regions | 1; 8; 32; 128; 512 |
 | Mutation locality | one subtree; dispersed; ancestor-wide; global |
@@ -62,6 +98,11 @@ Representative families include:
 - Text-heavy content with intrinsic-size changes and equal derived results.
 - Virtualized scrolling with insert, remove, move, and retained transforms.
 - Continuous resize, fractional scale, animation, and input bursts.
+- Sustained telemetry-like property churn concurrent with input.
+- Keyed list reorder, insert, remove, and subscription churn.
+- Local token updates and a global theme swap.
+- Layout-avalanche chains plus cases whose recomputed geometry stays equal.
+- Composition-only animation contrasted with layout-affecting animation.
 - Nested clips, opacity, blur or readback effects, and custom drawing with known
   and unknown bounds.
 - Slow present, occlusion, cache pressure, device loss, and resource churn.
@@ -104,6 +145,9 @@ memory, candidates returned, exact geometry checks, and topmost-order filtering.
 
 - Burst 1, 10, 100, and 1,000 mutations before a frame callback and during frame
   construction; record requests, coalescing, successor frames, and mutation age.
+- Sustain 1, 10, and 60 seconds of reactive writes above presentation rate;
+  verify bounded backlog, fair input service, cancellation, and recovery after
+  pressure stops.
 - Delay present and GPU completion independently and together. Verify bounded
   publication mailboxes and deferred-retirement queues.
 - Churn textures, buffers, display-list segments, and surfaces while varying the
@@ -130,6 +174,11 @@ memory, candidates returned, exact geometry checks, and topmost-order filtering.
 ## Measurements
 
 - Update, style, intrinsic-size, layout, scene, raster, submit, and present time.
+- Reactive writes and coalesced writes, derived values evaluated and equal,
+  components executed, fragments reconciled, nodes diffed, slots changed,
+  dependency edges created or removed, and disposed callbacks observed.
+- Dirty layout roots, relayout nodes, ancestor and descendant propagation depth,
+  measurement cache keys, hits, misses, and equality cutoffs.
 - Dirty causes, dependency edges, nodes, regions, pixels, operations, upload
   bytes, and resources recomputed or redrawn.
 - Diff, damage merge, index maintenance, display-list recording, command
@@ -147,14 +196,17 @@ memory, candidates returned, exact geometry checks, and topmost-order filtering.
 For every environment compare:
 
 ```text
-T_incremental = T_diff + T_regions + T_dirty_build + T_dirty_gpu
-              + T_partial_present
-T_full = T_full_build + T_full_gpu + T_full_present
+T_incremental = T_signal + T_derived + T_component_eval + T_local_diff
+              + T_style + T_incremental_layout + T_regions + T_dirty_build
+              + T_dirty_gpu + T_partial_present
+T_full = T_full_update + T_full_layout + T_full_build + T_full_gpu
+       + T_full_present
 ```
 
-Map the measured crossover against dirty-node ratio, damaged-area ratio, region
-count, fragmentation, primitive count, effect flags, upload bytes, surface size,
-cache pressure, and submissions in flight. Report confidence intervals and
+Map the measured crossover against reactive fanout, fragment size, dirty layout
+roots, propagation depth, dirty-node ratio, damaged-area ratio, region count,
+fragmentation, primitive count, effect flags, upload bytes, surface size, cache
+pressure, and submissions in flight. Report confidence intervals and
 repeat near each apparent boundary.
 
 An optional adaptive policy may be simulated after raw crossovers exist. It must
@@ -164,11 +216,18 @@ not copy numeric heuristics from Qt, Flutter, WebRender, Skia, or Salsa.
 
 ## Success conditions
 
+- Every adopted layout behavior has a versioned geometry oracle and every
+  candidate reports pass, adapted, or unsupported independently from its
+  incremental performance.
 - Incremental output matches the full-rebuild oracle for every mutation corpus.
 - Hit-test variants match the exact oracle for every query corpus.
 - Requests, queues, submissions, caches, and retired resources remain within
   ratified bounds.
+- Sustained churn does not starve input, leak subscriptions or effects, or leave
+  unbounded work after pressure stops.
 - The study identifies measured crossover points for granular versus full work.
+- The study separates update, invalidation, layout, scene, and damage effects
+  well enough to attribute each crossover.
 - The study identifies update-plus-query crossovers for hit-test indexes and
   memory-plus-time crossovers for retained scene boundaries.
 - No benchmark result from the tiny EXP-0001 scene is used as a scale conclusion.
@@ -176,6 +235,7 @@ not copy numeric heuristics from Qt, Flutter, WebRender, Skia, or Salsa.
 ## Artifacts
 
 - Workload generator and mutation corpus.
+- Layout conformance corpus, pinned engine manifests, and geometry diffs.
 - Correctness oracle and failure minimization output.
 - Raw traces, environment manifests, checksums, analysis scripts, and protocol
   amendments.

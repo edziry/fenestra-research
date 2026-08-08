@@ -1,9 +1,16 @@
 # EXP-0003: Native capture source matrix
 
-Status: proposed
-Owner: unassigned
-Questions: RQ-0026, RQ-0027, RQ-0028, RQ-0034
-Feasibility gates: FG-0005 partial, FG-0006 partial, FG-0007, FG-0009 partial
+Status: deferred
+Decision: ADR-0001
+Owner: OWN-ECOSYSTEM
+Questions: RQ-0026 historical; a future goal must register replacement questions
+Primary requirements: REQ-CAP-001 to REQ-CAP-002 and REQ-FRAMEABI-001
+deferred
+Feasibility gates: FG-0008 deferred
+
+This experiment is retained as a versioned plan for a future native-capture
+goal. It is not executable under the initial Fenestra core goal, does not feed
+the redefined FG-0007 owned-surface export gate, and cannot block a core verdict.
 
 ## Hypothesis
 

@@ -1,10 +1,17 @@
 # EXP-0004: Media pipeline and control loop
 
-Status: proposed
-Owner: unassigned
-Questions: RQ-0028, RQ-0029, RQ-0030, RQ-0031, RQ-0032, RQ-0033, RQ-0034,
-RQ-0046, RQ-0049, RQ-0050
-Feasibility gates: FG-0008, FG-0009 partial
+Status: deferred
+Decision: ADR-0001
+Owner: OWN-ECOSYSTEM
+Questions: RQ-0029, RQ-0031, RQ-0032, RQ-0046, RQ-0049, RQ-0050
+Primary requirements: REQ-FRAMEABI-001, REQ-ENC-001, REQ-AUDIO-001, and
+REQ-AV-001 deferred
+Feasibility gates: FG-0008 deferred
+
+This experiment is retained as a versioned plan for a future external media
+goal. Native capture and audio source paths plus downstream media conversion,
+encoding, codecs, adaptation, and transport are outside the initial Fenestra
+core and cannot block its verdict.
 
 ## Hypothesis
 
@@ -20,8 +27,8 @@ codec semantics.
 - The media-boundary decision names one encoder-control and adaptation owner,
   assigns transport mechanics and channel security to the maintained stack,
   including DTLS-SRTP when WebRTC is used, assigns applicable product signaling
-  and authority to the application or service, and bounds the Fenestra adapters
-  and feedback bridge.
+  and authority to the application or service, and bounds the external
+  integration adapters and feedback bridge.
 - Synthetic visual and audio corpora and quality metrics are selected.
 
 ## Runs
@@ -57,8 +64,8 @@ codec semantics.
   ownership.
 - The selected maintained stack owns transport mechanics and channel security,
   including DTLS-SRTP when WebRTC is used; the application or service owns
-  applicable product signaling and authority; the Fenestra adapter remains
-  bounded and replaceable.
+  applicable product signaling and authority; the external integration adapter
+  remains bounded and replaceable.
 
 ## Artifacts
 

@@ -1,14 +1,13 @@
 # Experiment priority and measurement plan
 
-Status: proposed
-Scope: EXP-0001 through EXP-0006
+Status: active
+Decision: ADR-0001
+Scope: EXP-0001 through EXP-0010; EXP-0003 and EXP-0004 are deferred
 Budget status: pending
 
-This document turns the initial experiment set into an executable decision
-sequence. It does not ratify product support, platform minimums, workloads, or
-numeric budgets. Those remain pending in
-[`requirements-and-gates.md`](../requirements-and-gates.md) and must be selected
-before a measurement is interpreted as pass or fail.
+This plan orders experiments but does not ratify support, environments,
+workloads, or budgets. Those inputs remain pending in
+[`requirements-and-gates.md`](../requirements-and-gates.md).
 
 ## Execution rules
 
@@ -30,38 +29,44 @@ before a measurement is interpreted as pass or fail.
 
 ## Priority order
 
-Rank is decision urgency, not forced serialization. Preparation may overlap when
-the dependency column permits it.
+Rank is decision urgency; preparation may overlap when dependencies permit it.
 
 | Rank | Experiment | Earliest executable point | Hard dependencies | Primary decision unlocked |
 | --- | --- | --- | --- | --- |
 | 1 | [EXP-0001](EXP-0001-feasibility-spine.md) | After common preflight | WS-00 terms, environment candidates, budgets, disposable core candidates | Whether the core-to-backend frame and input seam is viable |
-| 2 | [EXP-0005](EXP-0005-text-ime-accessibility.md) | Model and corpus work may start with EXP-0001; native runs need its minimal event loop and surface | Ratified text, widget, script, IME, and assistive-technology matrix | Text index model, semantic tree boundary, and per-backend Tier A feasibility |
-| 3 | [EXP-0002](EXP-0002-owned-surface-capture-tee.md) | As soon as EXP-0001 presents a basic frame | EXP-0001 frame ownership and presentation seam; draft raw-frame contract | Render-target, GPU interop, synchronization, and capture-tee architecture |
-| 4 | [EXP-0006](EXP-0006-invalidation-scale.md) | After EXP-0001 instrumentation and full-rebuild oracle exist | EXP-0001 mutation classes, publication seam, and telemetry | Invalidation, cache, publication, and full-work crossover policy |
-| 5 | [EXP-0003](EXP-0003-native-capture-sources.md) | After source commitments and the raw-frame contract are explicit | Source-class ratification; reusable contract from EXP-0002, not its owned-export result | Capture support and fallback per source, platform, and permission model |
-| 6 | [EXP-0004](EXP-0004-media-pipeline-control.md) | Synthetic-source preparation may start earlier; decision runs follow frame and source contracts | EXP-0002; EXP-0003 for every native source claimed by the run; media-boundary decision | Media adapter boundary, encoder policy, A/V timing, backpressure, and adaptation owner |
+| 2 | [EXP-0007](EXP-0007-typed-dsl-reactive-runtime.md) | Schema and compiler work may start in parallel; integrated runs need EXP-0001 transaction and source-map seams | ADR-0001 language boundary, representative fixtures, build budgets | Exact `.fen`, `ui!`, style-program, reactive-slot, and local-reconciliation contracts |
+| 3 | [EXP-0005](EXP-0005-text-ime-accessibility.md) | Model and corpus work may start with EXP-0001; native runs need its minimal event loop and surface | Ratified text, widget, script, IME, assistive-technology, and global-shortcut matrices | Text index model, semantic tree boundary, optional shortcut capabilities, and per-backend Tier A feasibility |
+| 4 | [EXP-0006](EXP-0006-invalidation-scale.md) | Layout corpus starts independently; scale runs follow EXP-0001 instrumentation | Pinned layout candidates and geometry oracle; EXP-0001 mutation, publication, and telemetry seams; EXP-0007 mutation schema | Layout conformance plus reactive relayout, invalidation, cache, publication, and full-work crossover policy |
+| 5 | [EXP-0008](EXP-0008-rich-2d-graphics.md) | Corpus work may start early; renderer runs need EXP-0001 scene and lifetime seams | GFX-001 corpus, color tolerances, disposable renderer candidates | Rich 2D scene contract, bounds, fallback, and renderer shortlist |
+| 6 | [EXP-0002](EXP-0002-owned-surface-export-lease.md) | As soon as EXP-0001 presents an explicit target | EXP-0001 frame ownership and presentation seam; draft lease schema | Render-target, GPU interop, synchronization, and owned-surface export contract |
+| 7 | [EXP-0009](EXP-0009-mobile-awareness-audit.md) | Assumption inventory starts immediately; fake-adapter transitions need the core lifecycle seam | ADR-0001 mobile boundary and core contracts under review | Desktop-only assumptions and later-mobile reversal cost |
+| 8 | [EXP-0010](EXP-0010-drawn-control-design-system.md) | Reference study starts early; integrated runs follow the style, text, and scene seams | Widget corpus plus EXP-0005, EXP-0007, and EXP-0008 contracts | Default control identity, platform adaptation, theming, and ownership cost |
 
 The critical path is:
 
 ```text
 WS-00 ratification
   -> EXP-0001 basic presentation and instrumentation
-     -> EXP-0002 owned-surface interop
-        -> EXP-0003 native capture rows
-           -> EXP-0004 source-to-media decision runs
+     -> EXP-0007 typed authoring and reactive transaction
+        -> EXP-0006 sustained high-churn and relayout
 ```
 
-Two early risk branches must not wait for the capture path:
+Other risk branches start as soon as their required seam exists:
 
 ```text
 EXP-0001 minimal platform loop -> EXP-0005 native IME and accessibility
-EXP-0001 oracle and traces     -> EXP-0006 scale and invalidation
+EXP-0001 scene and lifetime    -> EXP-0008 rich 2D graphics
+EXP-0001 explicit target       -> EXP-0002 owned-surface export
+core contract drafts           -> EXP-0009 mobile-awareness audit
+EXP-0005 + EXP-0007 + EXP-0008 -> EXP-0010 drawn-control design system
 ```
 
-Do not close the renderer or GPU abstraction decision between EXP-0001 and
-EXP-0002. Do not close FG-0003 from the single semantic node in EXP-0001, or
-FG-0004 from its small scene.
+Do not close authoring before EXP-0007, rendering before EXP-0002 and EXP-0008,
+FG-0003 from EXP-0001's single semantic node, or the default control strategy
+before EXP-0010.
+
+EXP-0003 and EXP-0004 are retained but deferred by ADR-0001. They are not on the
+core critical path and require a future goal before execution.
 
 ## Common preflight
 
@@ -70,8 +75,8 @@ items are recorded:
 
 - An accountable run owner is assigned and named collaborators do not dilute
   that ownership.
-- Scenario classification and source classes are `required`, `target`,
-  `exploratory`, or `deferred` as defined in
+- Scenario classification and feature corpora are `required`, `target`, or
+  `deferred` as defined in
   [`scenarios.md`](../scenarios.md).
 - The exact reference and claim environment rows are named.
 - Applicable budget IDs have numeric pass and fail boundaries, units, workload
@@ -93,13 +98,12 @@ Applicable budget registers remain:
 | [WS-01 authoring alternatives study](../architecture/authoring-alternatives-study.md) | BUD-BIN-001, BUD-BUILD-001 |
 | EXP-0001 | BUD-UI-001, BUD-INPUT-001, BUD-START-001, BUD-MEM-001, BUD-BIN-001, BUD-POWER-001, BUD-RECOVERY-001 |
 | EXP-0002 | BUD-CAP-001, BUD-QUEUE-001, BUD-MEM-001, BUD-RECOVERY-001 |
-| EXP-0003 | BUD-CAP-001, BUD-QUEUE-001, BUD-RECOVERY-001 |
-| EXP-0004 | BUD-CAP-001, BUD-STREAM-001, BUD-QUEUE-001, BUD-AV-001, BUD-RECOVERY-001, BUD-POWER-001 |
 | EXP-0005 | BUD-INPUT-001, BUD-UI-001, BUD-RECOVERY-001 |
 | EXP-0006 | BUD-UI-001, BUD-INPUT-001, BUD-MEM-001, BUD-POWER-001, BUD-RECOVERY-001 |
-
-Every budget now has at least one evidence route. A row establishes measurement
-ownership, not a promise that the pending budget or candidate will pass.
+| EXP-0007 | BUD-BUILD-001, BUD-BIN-001, BUD-UI-001, BUD-INPUT-001, BUD-MEM-001 |
+| EXP-0008 | BUD-UI-001, BUD-INPUT-001, BUD-MEM-001, BUD-POWER-001, BUD-RECOVERY-001 |
+| EXP-0009 | BUD-MEM-001 and BUD-RECOVERY-001 only for simulated boundedness, not mobile product performance |
+| EXP-0010 | BUD-BUILD-001, BUD-BIN-001, BUD-UI-001, BUD-INPUT-001, BUD-MEM-001, BUD-POWER-001 |
 
 ## Environment lanes
 
@@ -109,9 +113,9 @@ environment ID and a complete manifest.
 | Lane family | Required distinctions for investigation |
 | --- | --- |
 | Windows | Serviced build candidate; packaged and unpackaged identity where relevant; integrity and session state; integrated, discrete, and hybrid GPU candidates; display scale and refresh |
-| Linux Wayland | Named GNOME, KDE, and wlroots candidates; compositor and protocol versions; native host and sandbox; portal, backend, PipeWire, and session manager; integer and fractional scale |
+| Linux Wayland | Named GNOME, KDE, and wlroots candidates; compositor and protocol versions; native host and sandbox; desktop services and portal backend; integer and fractional scale |
 | Linux native X11 | Named X server, window manager, compositor, desktop, extensions, XIM/XKB stack, GPU driver, and display setup |
-| Linux XWayland | Named Wayland compositor and XWayland version; rootless behavior, scaling, XIM, window integration, capture visibility, and security recorded independently from native X11 |
+| Linux XWayland | Named Wayland compositor and XWayland version; rootless behavior, scaling, XIM, window integration, resource sharing, and security recorded independently from native X11 |
 | Hardware stress | Selected Intel, AMD, and NVIDIA candidates; integrated, discrete, hybrid, same-adapter, and cross-adapter paths only where a support claim needs them |
 
 The first reference pass should use one available row for Windows, Wayland,
@@ -124,11 +128,13 @@ Experiment coverage:
 | Experiment | Windows | Wayland | Native X11 | XWayland |
 | --- | --- | --- | --- | --- |
 | EXP-0001 | Required investigation lane | Required investigation lane | Required investigation lane | Separate required investigation lane |
-| EXP-0002 | Renderer and adapter paths claimed | DMA-BUF or shared-memory paths claimed | DRI3, Present, or shared-memory paths claimed | Separate translation and resource-sharing result |
-| EXP-0003 | Each ratified source and identity mode | Each source through the named portal and PipeWire stack | Each source through native X extensions or declared fallback | Portal for the full compositor; X capture visibility tested separately |
-| EXP-0004 | Selected source and encoder hardware rows | Selected portal, PipeWire, audio, and encoder rows | Selected X capture, audio, and encoder rows | Preserve the originating XWayland and compositor identity |
+| EXP-0002 | Renderer and lease-consumer paths claimed | DMA-BUF or bounded shared-memory paths claimed | DRI3, Present, or shared-memory paths claimed | Separate translation and resource-sharing result |
 | EXP-0005 | TSF or selected text service, UI Automation, Narrator | text-input protocol, selected IBus or Fcitx, AT-SPI, Orca | XIM/XKB, selected IME, AT-SPI, Orca | Separate XIM, coordinates, focus, and accessibility behavior |
 | EXP-0006 | All claimed UI presentation rows | All claimed compositors and scale modes | All claimed X server and compositor rows | All claimed compatibility rows, recorded separately |
+| EXP-0007 | Build host plus claimed runtime rows | Build host plus claimed runtime rows | Build host plus claimed runtime rows | Build host plus compatibility runtime rows |
+| EXP-0008 | Every claimed graphics and fallback row | Every claimed graphics and fallback row | Every claimed graphics and fallback row | Separate graphics and scale result |
+| EXP-0009 | Fake adapter and architecture review; no backend support claim | Same shared-core review | Same shared-core review | Same shared-core review |
+| EXP-0010 | Drawn and hosted control corpus | Drawn and hosted candidate corpus | Drawn and hosted candidate corpus | Separate compatibility result |
 
 ## Minimum telemetry contract
 
@@ -136,16 +142,20 @@ Every trace event includes:
 
 - Schema version, run ID, experiment ID, environment ID, commit SHA, workload ID,
   process ID, thread ID, and event sequence.
-- Monotonic timestamp and clock identifier. Native input, presentation, capture,
-  audio, and media timestamps are retained with an explicit clock-domain map.
-- Surface, window, frame, mutation, input, capture-frame, audio-frame, and
-  access-unit correlation IDs when applicable.
+- Monotonic timestamp and clock identifier. Native input, presentation, GPU,
+  and surface-export timestamps retain an explicit clock-domain map.
+- Surface, window, frame, mutation, input, component, fragment, and export-lease
+  correlation IDs when applicable.
 - Stage name, start or end marker, duration unit, result, error domain, error
   code, and recovery transition.
 
 UI and renderer events add:
 
-- Logical, semantic, style, layout, scene, and render revision IDs.
+- Construction IR, style program, schema, logical, semantic, style, layout,
+  scene, and render revision IDs.
+- Reactive writes, coalesced writes, derived evaluations, fanout, component and
+  fragment evaluation, nodes diffed, slots changed, dependency edges, dirty
+  layout roots, relayout nodes, propagation depth, and equality cutoffs.
 - Mutation class and counts of invalidated nodes, regions, and bytes.
 - Dirty-region count and area, render-target size, scale, format, color space,
   alpha mode, and present result.
@@ -153,21 +163,16 @@ UI and renderer events add:
   occupancy, allocation counts, host memory, GPU memory, cache size, evictions,
   and retired-resource count.
 
-Capture and media events add:
+Surface export events add:
 
-- Source class, permission state, source lifecycle state, adapter identity, frame
-  size, crop, format, color metadata, cursor mode, and damage metadata.
+- Lease generation, consumer identity, resource size, format, color, alpha,
+  device, handle class, damage, and lifecycle state.
 - Every copy-ledger edge: allocator, producer and consumer memory domain, device,
   operation, bytes, mapping or readback, synchronization primitive, wait, lease,
   and fallback reason.
-- Capture, conversion, encoder, packet, decoder, and presentation queue occupancy
-  in frames or units, bytes, and residence time.
-- Drop, repeat, coalesce, keyframe, reconfigure, flush, drain, revocation, and
-  stale-frame events.
-- Audio format, sample count, channel map, clock, xrun, resample, discontinuity,
-  mute, and correlated A/V timing.
-- Encoder implementation, hardware-activation evidence, settings, output size,
-  access-unit type, and adaptation command owner.
+- Lease pool occupancy in resources, bytes, and residence time.
+- Handoff, acquire wait, consumer hold, release wait, return, timeout,
+  cancellation, consumer loss, and stale-generation events.
 
 Text and accessibility events add:
 
@@ -177,10 +182,9 @@ Text and accessibility events add:
 - Semantic tree revision, accessible object ID, role, state or action change,
   callback entry and exit, reentrancy depth, blocked duration, and result.
 
-Default telemetry must not contain captured pixels, typed text, preedit text,
-clipboard data, notification content, portal tokens, shared-handle values, or
-other user data. Correctness artifacts use synthetic fixtures unless a separately
-approved procedure requires otherwise.
+Default telemetry must not contain exported pixels, typed or preedit text,
+clipboard or notification content, consumer tokens, handle values, or other user
+data. Correctness artifacts use synthetic fixtures by default.
 
 ## Measurement and reporting rules
 
@@ -228,8 +232,10 @@ Exit:
   alternate to test, or the affected support claim is removed.
 
 Unlocks: core snapshot or command boundary, platform backend separation, frame
-scheduler direction, and permission to start EXP-0002 and EXP-0006. It supplies
-only partial evidence for FG-0003 and FG-0004.
+scheduler direction, EXP-0002 execution, and EXP-0006 instrumentation
+preparation. Integrated EXP-0006 decision runs still require the EXP-0007
+mutation schema. EXP-0001 supplies only partial evidence for FG-0003 and
+FG-0004.
 
 ### EXP-0005: Editable text, IME, and accessibility
 
@@ -256,33 +262,35 @@ Exit:
 Unlocks: text storage and index conversions, semantic tree and callback model,
 platform IME and accessibility adapter boundaries, and FG-0003 disposition.
 
-### EXP-0002: Owned-surface capture tee
+### EXP-0002: Owned-surface export lease
 
 Entry:
 
 - EXP-0001 presents a frame with explicit ownership and synchronization points.
 - Renderer, target, swapchain, and GPU interop choices remain reversible.
-- Owned offscreen and owned presented sources have separate raw-frame fixtures.
+- Owned offscreen and safely shareable presentable resources have separate lease
+  fixtures and synthetic consumers.
 
 Measure:
 
-- Per-edge copies, mappings, GPU operations, synchronization waits, lease age,
-  conversion and encode timings, queue depth, memory, color and alpha output,
-  resize, adapter move, format change, consumer stall, and device loss.
+- Per-edge copies, mappings, GPU operations, synchronization waits, handoff,
+  lease age, queue depth, memory, color and alpha output, rights, resize, adapter
+  move, format change, consumer stall, cancellation, and device loss.
 
 Exit:
 
-- Every path receives a measured `zero-cpu-fast-path`, `bounded-copy-fallback`,
-  or `unsupported` disposition with a complete copy ledger.
+- Every path receives a measured `direct-export`, `bounded-copy-fallback`, or
+  `unsupported` disposition with a complete copy ledger. Whether it has zero CPU
+  pixel copies is a separate measured property, not the path disposition.
 - Absence of a zero-CPU path rejects the fast-path hypothesis but may still
   support a conditional gate when the fallback meets every mandatory budget.
 - Every required row has a bounded viable path or an explicit unsupported result
   compatible with the ratified scenario commitment.
 - Lifetime tests show no stale read, corruption, leak, or use after release.
 
-Unlocks: render-target and GPU abstraction decision, raw video frame ownership,
-copy-ledger format, encoder interop seam, and partial FG-0004, FG-0007, and
-FG-0009 evidence.
+Unlocks: render-target and GPU abstraction decision, owned-surface lease and
+copy-ledger format, and partial FG-0004, FG-0007, and FG-0009 evidence. It makes
+no native capture or encoder claim.
 
 ### EXP-0006: Invalidation and scale workloads
 
@@ -295,9 +303,10 @@ Entry:
 
 Measure:
 
-- Correctness deltas plus stage time, recomputed nodes and bytes, dirty area,
-  allocations, cache hit and eviction, CPU and GPU memory, queue residence,
-  frame age, input latency, missed deadlines, and pressure recovery.
+- Reactive writes and fanout, local diff scope, dirty layout roots and
+  propagation, correctness deltas, stage time, recomputed nodes and bytes,
+  dirty area, allocations, cache hit and eviction, CPU and GPU memory, queue
+  residence, frame age, input latency, missed deadlines, and pressure recovery.
 
 Exit:
 
@@ -306,67 +315,72 @@ Exit:
   ratified bounds.
 - Crossover ranges for granular work and full work are measured rather than
   selected from the EXP-0001 scene.
+- Sustained high-churn lanes neither starve input nor retain unbounded reactive
+  work after pressure stops.
 
-Unlocks: invalidation dependency classes, full-rebuild fallbacks, cache and
-retirement policy, publication granularity, and the remaining scale evidence for
-FG-0004.
+Unlocks: reactive update, relayout, invalidation dependency, full-rebuild
+fallback, cache, retirement, publication, and scale evidence for FG-0001,
+FG-0002, FG-0004, and FG-0009.
 
-### EXP-0003: Native capture source matrix
-
-Entry:
-
-- Required and optional source classes are ratified independently.
-- A complete raw-frame and source-lifecycle contract is available from EXP-0002
-  or a compatible versioned fixture.
-- Consent, revocation, source-close, protected-content, and artifact rules are
-  approved for each platform row.
-
-Measure:
-
-- Picker and programmatic availability, permission transitions, first-frame and
-  frame-age distributions, drops, damage, cursor, timestamps, format changes,
-  copies, cross-adapter work, source loss, stale delivery, and cleanup.
-
-Exit:
-
-- Every required source and environment pair is supported, uses a bounded
-  declared fallback, or is explicitly unsupported.
-- Revocation and source loss stop delivery and release resources within the
-  ratified bounds without stale pixels.
-- Owned export results are not reused as evidence for platform capture.
-
-Unlocks: capture capability and fallback matrix, portal and native adapter
-boundaries, per-source security disposition, and FG-0007.
-
-### EXP-0004: Media pipeline and control loop
+### EXP-0007: Typed DSL and reactive runtime
 
 Entry:
 
-- Raw video, audio, and encoded access-unit contracts are versioned.
-- The source rows under test have EXP-0002 or EXP-0003 evidence.
-- A maintained media stack and one adaptation owner are named; authentication,
-  encryption, congestion, packetization, and remote session lifecycle remain
-  outside the Fenestra core.
-- Encoder, audio, impairment, quality, fallback, and soak workloads are ratified.
+- The paired `.fen` and `ui!` fixture, schemas, diagnostic corpus, source-map
+  oracle, and build workloads are versioned.
+- EXP-0001 supplies one common mutation and publication seam.
 
 Measure:
 
-- Correlated acquire-to-present stages, queues, maximum age, drops, keyframe
-  response, actual hardware activation, utilization, quality, reconfiguration,
-  contention, A/V skew and drift, xruns, adaptation, recovery, and stale output.
+- Build and diagnostic latency, generated and binary size, source-map coverage,
+  reactive writes, derived fanout, component execution, fragment diff scope,
+  slots changed, dependency lifetime, allocations, memory, queues, and input
+  latency under sustained churn.
 
 Exit:
 
-- Queues, memory, latency, quality, drift, and recovery meet ratified bounds for
-  each claimed row.
-- Reconfigure, flush, drain, restart, revocation, and end-of-stream preserve
-  ordering, ownership, and authorization.
-- The media adapter remains replaceable and no transport security responsibility
-  has leaked into the UI core.
+- Both frontends have typed behavioral parity and actionable originating spans.
+- Production needs no source parser, JavaScript runtime, or VM.
+- Direct updates and local structural reconciliation remain deterministic and
+  bounded through cycles, cancellation, disposal, reentrancy, and pressure.
 
-Unlocks: frame and audio ABI disposition, encoder and fallback policy,
-backpressure and adaptation ownership, media-stack boundary, FG-0008, and the
-media contribution to FG-0009.
+Unlocks: exact authoring, style-linker, reactive transaction, and local
+reconciliation contract plus FG-0001 and partial FG-0002 evidence.
+
+### EXP-0008: Advanced 2D graphics corpus
+
+Entry:
+
+- GFX-001 primitives, assets, geometry, pixel and color tolerances, custom-draw
+  contracts, and renderer lanes are versioned.
+- EXP-0001 supplies scene, presentation, lifetime, and full-redraw seams.
+
+Measure:
+
+- Pixel and geometry correctness, bounds, damage, hit testing, semantic mapping,
+  scene and GPU stages, primitive and segment counts, uploads, caches, CPU and
+  GPU memory, device loss, and reduced-feature fallback.
+
+Exit:
+
+- The bounded corpus is correct and accessible across every claimed row.
+- Incremental output matches full scene rebuild and redraw.
+- Custom drawing, effects, textures, and materials preserve bounds, damage,
+  resource lifetime, fallback, and bounded memory.
+
+Unlocks: rich 2D scene contract, renderer shortlist, and FG-0004 graphics
+evidence.
+
+### EXP-0009: Mobile-awareness audit
+
+Use EXP-0009's fake adapter to isolate desktop-only assumptions and reversal
+cost without claiming mobile support. This informs FG-0004 and FG-0010.
+
+### EXP-0010: Drawn-control design system
+
+Run the complete drawn and hosted control corpus from EXP-0010 after its style,
+text, semantic, and scene seams stabilize. This informs FG-0001 to FG-0006 and
+FG-0010 without treating visual preference alone as evidence.
 
 ## Checkpoints and result states
 
@@ -375,11 +389,11 @@ decision runs. Use `pending` while inputs or numeric budgets are unresolved,
 `measured` once reproducible raw results exist, and `supported`, `conditional`,
 `failed`, or `deferred` only at the relevant feasibility gate.
 
-Stop or narrow a lane immediately when it produces corrupted state, stale pixels
-after revocation, a privacy violation, an unbounded queue or resource leak, or an
-unrecoverable ownership ambiguity. Performance work does not continue until the
-correctness or safety failure is understood.
+Stop or narrow a lane immediately when it produces corrupted state, unauthorized
+or uninitialized exported pixels, a privacy violation, an unbounded queue,
+subscription, lease, or resource leak, input starvation, or an unrecoverable
+ownership ambiguity. Performance work does not continue until the correctness
+or safety failure is understood.
 
-The final synthesis must preserve separate decisions for Windows, Wayland,
-native X11, and XWayland and must link each decision to the exact experiment run,
-environment manifest, raw-data checksum, finding, and gate record.
+The final synthesis preserves separate decisions for Windows, Wayland, native X11,
+and XWayland and links each to the exact experiment run, environment manifest, raw-data checksum, finding, and gate record.
