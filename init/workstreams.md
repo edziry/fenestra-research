@@ -13,21 +13,28 @@ Every workstream must produce:
 - Experiments for unresolved high-risk assumptions.
 - Provisional decisions with confidence and reversal cost.
 
+ADR-0001 fixes product constraints that alternatives may validate or narrow but
+must not silently reopen. In particular, the initial study uses `.fen` and
+`ui!`, a typed Fenestra style language, an AOT Rust core, explicit drawn and
+hosted control families, advanced 2D graphics, high-churn reactivity, and an
+owned-surface export boundary before external capture or media work.
+
 ## WS-00: Requirements and feasibility gates
 
 Define the problem before selecting technology.
 
 Research:
 
-- Representative conventional UI, transparent window, overlay, notification,
-  capture, and live-sharing scenarios.
+- Representative conventional UI, high-churn reactive layout, advanced 2D
+  graphics, transparent window, overlay, notification, and surface-export
+  scenarios.
 - The meaning of native, web-like, real time, zero-copy, portable, and supported.
-- Fenestra-drawn controls versus real OS controls or a hybrid, the initial widget
-  contract, and custom-widget and custom-drawing extension points.
+- Validation of explicit Fenestra-drawn and hosted native-control families, the
+  initial widget contract, and custom-widget and custom-drawing extension points.
 - Minimum Windows versions, Linux display servers, desktops, packaging models,
   hardware classes, and driver policies.
-- Budgets for startup, binary size, memory, frame time, input latency, capture
-  latency, power, accessibility, and fault recovery.
+- Budgets for startup, binary size, memory, frame time, input latency, surface
+  export, power, accessibility, and fault recovery.
 - Separate commitment, availability, and observed-result classifications.
 - The exact compatibility boundary that prevents browser-engine scope.
 
@@ -40,35 +47,41 @@ Determine how web-like ergonomics map to Rust-owned runtime data.
 
 Research:
 
-- Text markup, procedural macros, declarative macros, builders, and hybrid models.
+- External `.fen` files and inline Rust `ui!` macros over shared typed schemas;
+  generated builders may remain an internal lowering or explicit low-level API.
 - Compile-time validation, source locations, diagnostics, reload, and inspection.
 - Source mapping, incremental build and reload time, and ergonomics for
   composition, state, events, custom widgets, and debugging.
-- Component identity, keys, state, signals, reconciliation, granular mutation,
-  lifecycle, effects, async tasks, and panic isolation.
+- Component identity, keys, state, signals, derived values, direct typed
+  mutation, local keyed reconciliation, batching, lifecycle, effects, async
+  tasks, cancellation, disposal, cycle behavior, and panic isolation.
 - Logical tree ownership, portals, popups, layers, multiple windows, and
   virtualization.
-- Whether authoring syntax is retained at runtime or compiled into typed nodes.
+- Specialized construction and style programs, their typed linker, production
+  AOT lowering, and optional development reload without a production parser.
 
 Outputs: authoring alternatives matrix, update model, lifecycle contract, and a
 minimal semantic example expressed in each viable alternative.
 
 ## WS-02: Styling and layout
 
-Define a useful CSS-inspired contract without inheriting general web
+Define the Fenestra style language without inheriting general CSS or web
 compatibility.
 
 Research:
 
-- Grammar, typed values, selectors, specificity, cascade, inheritance,
-  pseudo-states, variables, media conditions, animations, and unsupported syntax.
+- Grammar, registered typed properties, component parts, scoped matching,
+  precedence, inheritance, states, typed tokens, environment conditions,
+  animations, invalidation classes, and unsupported syntax.
+- A coherent default drawn-control design system, complete interaction states,
+  bounded platform adaptation, and full custom-theme behavior.
 - Capability classification: adopted, adapted, or rejected web semantics.
 - Block, flex, grid, intrinsic sizing, baselines, min/max, percentages, overflow,
   scrolling, positioned elements, transforms, stacking contexts, RTL, and
   fractional DPI.
 - Incremental style matching and layout reuse.
-- Candidate parsers, selector engines, and layout crates versus purpose-built
-  bounded implementations.
+- Internal parser and matching strategies plus layout crates versus
+  purpose-built bounded implementations. Reuse does not change the public DSL.
 
 Outputs: style contract, layout requirements, candidate matrix, invalidation
 rules, and conformance-test strategy.
@@ -118,6 +131,10 @@ Research:
 - Hit testing under clips, transforms, scrolling, opacity, and Z order.
 - Event loop, async executor, VSync, timers, animations, occlusion, multi-window
   coordination, and deterministic event replay.
+- High-churn update graphs, local structural fragments, incremental relayout,
+  synchronous geometry-read policy, starvation avoidance, and bounded backlog.
+- A mobile-awareness audit for input modality, lifecycle, density, safe areas,
+  memory pressure, and surface recreation without implementing a mobile backend.
 
 Outputs: state-transition model, invalidation table, frame lifecycle, scheduler
 alternatives, and correctness tests.
@@ -130,7 +147,8 @@ Research:
 
 - Display lists, retained scene graphs, render graphs, layers, tiling, and caches.
 - CPU and GPU path rasterization, text, images, gradients, clipping, filters,
-  shadows, opacity, and antialiasing.
+  shadows, opacity, antialiasing, SVG, textures, masks, render-to-texture, and a
+  bounded custom material or shader route.
 - Color spaces, ICC behavior, premultiplied alpha, SDR, HDR, wide color, and tone
   mapping.
 - GPU abstraction choices, native interop, swapchain models, partial present,
@@ -138,6 +156,8 @@ Research:
 - Frame pacing, multiple frames in flight, resize, DPI change, monitor hotplug,
   device loss, and GPU reset.
 - Cache budgets and eviction for glyphs, images, paths, pipelines, and targets.
+- Safe export of owned offscreen and presentable resources through explicit
+  descriptors, synchronization, leases, bounded fallbacks, and cancellation.
 
 Outputs: rendering alternatives, reference frame graph, resource lifecycle,
 quality strategy, benchmark scenes, and recovery experiments.
@@ -149,15 +169,14 @@ fallbacks.
 
 Research targets include Win32 windowing and input, DWM and composition,
 Direct3D and DXGI presentation, text and imaging, DPI and monitor behavior,
-accessibility, notifications, capture, audio, encoding, identity, and packaging.
+accessibility, notifications, owned-resource export, identity, and packaging.
 
 Special attention:
 
 - Visual transparency versus input transparency, activation, focus, Z order,
   taskbar behavior, and accessibility.
 - Normal, popup, modal, topmost, tool, no-activate, and click-through windows.
-- Window, monitor, and owned-surface capture with protected-content behavior.
-- GPU resource sharing, adapter changes, recovery, and hardware encoding.
+- GPU resource export, adapter changes, lease cancellation, and recovery.
 - Packaged and unpackaged identity, exact Windows build, elevated and unelevated
   integrity levels, local and remote sessions, locked and secure desktops, and
   relevant DWM and driver-model state.
@@ -173,13 +192,13 @@ related but distinct environments.
 Research:
 
 - Wayland core and optional protocol capabilities for windows, input, scaling,
-  presentation, decorations, layers, capture, and resource sharing.
+  presentation, decorations, layers, and resource sharing.
 - X11 conventions and extensions for window management, input, composition,
-  damage, shared memory, and capture.
+  damage, shared memory, and owned-resource export.
 - XWayland behavior as its own environment for scaling, input, coordinates,
-  composition, capture, and security. Do not inherit native X11 results.
-- Portal, PipeWire, session-manager, D-Bus, notification, accessibility, and
-  packaging behavior across representative desktops.
+  composition, resource export, and security. Do not inherit native X11 results.
+- Portal, D-Bus, notification, accessibility, and packaging behavior required
+  for core UI across representative desktops. PipeWire capture remains deferred.
 - Compositor-specific overlay and global-coordinate limitations.
 - Native host versus sandboxed application permissions and discovery.
 - Mesa and proprietary drivers, integrated and discrete GPUs, mixed refresh and
@@ -189,50 +208,30 @@ Outputs: separate Wayland, native X11, and XWayland API maps, desktop and
 compositor matrix, orthogonal support and availability classifications,
 permission flows, and fallbacks.
 
-## WS-08: Capture, audio, encoding, and streaming
+## WS-08: Owned-surface export and deferred ecosystem boundary
 
-Evaluate capture classes independently:
+The active core work ends at safe export of a Fenestra-owned resource:
 
 1. A Fenestra-owned offscreen render surface.
-2. A Fenestra-owned presented window through direct resource export.
-3. A Fenestra-owned presented window through a platform capture API.
-4. A third-party native window.
-5. A monitor.
-6. An OS-selected region.
-7. A region cropped after monitor capture.
-8. The complete desktop composition.
+2. A Fenestra-owned resource associated with a presentable surface where safe
+   backend sharing is available.
 
 Research:
 
-- Consent, revocation, source closure, protected content, cursor, occlusion,
-  minimization, self-capture, redaction, and sensitive-node exclusion.
-- Raw video frame, audio frame, and encoded access-unit contracts with complete
-  payload, timing, format, ownership, synchronization, renegotiation, flush, and
-  termination semantics.
-- Per-edge copy ledgers covering allocator, memory domain, producer and consumer
-  device, operation, bytes, synchronization, fallback, and evidence class.
-- Direct sharing and every actual copy or conversion edge, including cross-GPU
-  paths and bounded pooled fallbacks.
-- RGBA to encoder formats, alpha strategy, HDR, scaling, hardware and software
-  encoders, reconfiguration, rate control, keyframes, and codec licensing.
-- System, application, and microphone audio, clock drift, mixing, resampling,
-  discontinuities, and A/V sync.
-- Bounded video and audio queues, backpressure, frame drop and coalescing,
-  pacing, adaptation, recovery, and an explicit feedback loop from the selected
-  transport adapter to capture and encoder policy.
-- The ownership boundary between Fenestra frame and media adapters and a
-  maintained transport stack. When the adapter is WebRTC, that stack owns RTP
-  and RTCP, ICE, STUN and TURN mechanics, DTLS-SRTP, pacing, congestion, and loss
-  recovery. Across every adapter, the selected stack owns its transport
-  mechanics and channel security; applicable product signaling, authentication,
-  authorization, credential issuance, and trust policy stay with the application
-  or service; and Fenestra owns bounded frame and access-unit adapters plus the
-  feedback bridge to capture and encoder controls.
+- Descriptor, format, dimensions, color, alpha, damage, device, and generation.
+- Acquire and release synchronization, lease lifetime, return, cancellation,
+  stalled-consumer behavior, and device or surface loss.
+- Per-edge copy ledgers through a synthetic external consumer, including memory
+  domain, operation, bytes, waits, cross-adapter work, and bounded fallback.
+- Least-privilege handle or descriptor export, initialized pixels, optional
+  pre-export redaction, and consumer isolation.
+- A hard lease boundary after which downstream media conversion, encoding,
+  codecs, transport, and remote-session behavior belong to external applications
+  or crates. Native capture and audio remain separate external source paths.
 
-Outputs: source capability matrix, raw video frame contract, audio frame contract,
-encoded access-unit contract, copy ledger, memory and synchronization model,
-pipeline alternatives, adapter security model, benchmark plan, and platform
-results.
+Outputs: owned-surface export contract, copy ledger, synchronization and memory
+model, abuse tests, backend capability results, and a retained deferred-media
+index for a future goal.
 
 ## WS-09: Concurrency, memory, resilience, and observability
 
@@ -240,16 +239,17 @@ Establish operational properties across all subsystems.
 
 Research:
 
-- UI-thread affinity, worker tasks, render thread, capture thread, and async
+- UI-thread affinity, worker tasks, render thread, export consumer, and async
   runtime integration.
 - Locking, snapshots, command queues, cancellation, shutdown, and backpressure.
 - Allocation, arenas, handles, cache accounting, GPU memory budgets, and resource
   retirement.
 - Unsafe boundaries, shared handles, foreign callbacks, and malformed input.
-- Tracing for update, style, layout, paint, GPU, input, capture, encode, and audio.
+- Tracing for update, style, layout, paint, GPU, input, surface export, and
+  lease lifecycle.
 - Tree inspectors, dirty-region views, frame traces, and deterministic replay.
-- Resize, suspend, resume, device loss, permission revocation, stalled consumers,
-  and long-running stability.
+- Resize, suspend, resume, device loss, lease cancellation, stalled consumers,
+  memory pressure, and long-running stability.
 
 Outputs: threading model, memory model, fault matrix, observability contract, and
 stress-test plan.
@@ -280,6 +280,7 @@ Combine the evidence without hiding platform-specific results.
 Outputs:
 
 - Reference architecture and subsystem boundaries.
+- A core verdict independent from any deferred capture or media result.
 - Supported, conditional, experimental, and rejected capability matrix.
 - Risk register and mitigation sequence.
 - Dependency shortlist and replacement boundaries.

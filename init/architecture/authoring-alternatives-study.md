@@ -1,22 +1,24 @@
 # Authoring alternatives study
 
-Status: proposed
+Status: active
+Decision: ADR-0001
 Workstreams: WS-00, WS-01, WS-02, WS-10
 Questions: RQ-0003 to RQ-0007, RQ-0041, RQ-0042
-Scenarios: UI-001, DEV-001
+Scenarios: UI-001, UI-003, GFX-001, DEV-001
 Budgets: BUD-BIN-001, BUD-BUILD-001
 Last updated: 2026-08-07
 
-This study compares how developers describe Fenestra interfaces. It deliberately
-separates familiar markup ergonomics from runtime architecture. No candidate may
+This study validates how developers describe Fenestra interfaces through the
+ratified external `.fen` and inline `ui!` routes. It deliberately separates
+familiar markup ergonomics from runtime architecture. No implementation may
 require general DOM or Web API compatibility, browser-compatible HTML parsing
 and error recovery, JavaScript, or browser-compatible CSS behavior. A bounded
 internal reconciliation tree called a virtual DOM is not itself a compatibility
 promise when Fenestra's committed logical tree remains authoritative.
 
-## Decision being prepared
+## Decision being validated
 
-Choose an authoring route and runtime update model that:
+Validate an authoring and runtime family that:
 
 - expresses nested components, typed properties, text, state, events, keyed
   repetition, conditional content, portals, and multiple windows;
@@ -26,14 +28,14 @@ Choose an authoring route and runtime update model that:
 - maps into stable Fenestra-owned logical nodes;
 - does not make authoring syntax the authoritative runtime representation.
 
-The authoring route and update model are related but separate decisions. A Rust
-macro can emit either reconciliation instructions or direct stable-node
-mutations. External markup can compile to either the same typed IR or generated
-Rust.
+ADR-0001 selects external `.fen` and inline `ui!` as the primary authoring
+surfaces. Both must link through shared typed component schemas. The study still
+decides their exact grammar, compiler boundary, tooling, diagnostics, source
+maps, generated artifacts, and runtime implementation.
 
 ## Alternatives
 
-### A: Rust macro syntax
+### A: Inline Rust macro syntax
 
 Example shape:
 
@@ -56,7 +58,7 @@ Questions:
 - Does generated code make clean and incremental builds too expensive?
 - Can hot reload replace style and structure while preserving safe state?
 
-### B: Typed Rust builders
+### B: Generated or low-level typed Rust builders
 
 Example shape:
 
@@ -76,7 +78,10 @@ Questions:
 - Can source mapping and inspection recover meaningful logical element spans?
 - How much type complexity leaks into normal application code?
 
-### C: External bounded markup
+This is not an equal primary authoring candidate. It may be generated output,
+an internal construction substrate, or an explicit advanced escape hatch.
+
+### C: External `.fen` component source
 
 Example shape:
 
@@ -94,20 +99,23 @@ components, properties, expressions, and syntax.
 
 Questions:
 
-- Is build-time code generation sufficient, or is a runtime loader required?
+- Is build-time code generation sufficient for production, and can development
+  reload consume only separately compiled, versioned IR?
 - How are Rust expressions, generic components, imports, and lifetimes bounded?
 - Can editor tooling, formatting, rename, and jump-to-definition be maintained?
 - Does reload justify owning a parser, schema, source map, and language tooling?
 
-### D: Hybrid markup and typed Rust
+### D: Ratified linked language family
 
-Use external or macro markup for structure and styles, with typed Rust component
-definitions, behavior, and escape hatches.
+Use `.fen` and `ui!` for component structure and Fenestra styles, with typed Rust
+component definitions, behavior, and escape hatches. This is the selected
+product family; evidence may narrow it but cannot silently replace it.
 
 Questions:
 
 - Does the hybrid remove repetition or merely create two debugging models?
-- Is there one canonical typed IR and diagnostic path?
+- Is there one canonical schema, linker, and diagnostic path across the two
+  specialized IRs?
 - Can generated boundaries preserve types without opaque dynamic property maps?
 
 ### E: Direct imperative construction
@@ -125,36 +133,48 @@ Questions:
 This alternative may be an internal substrate even if it is not the primary
 application syntax.
 
-## Runtime update alternatives
+## Runtime update experiment lanes
 
 | Route | Mechanism | Potential benefit | Primary risk |
 | --- | --- | --- | --- |
 | Reconciliation | Re-evaluate a description and diff stable keyed nodes | Familiar declarative composition and simple state-to-view model | Diff cost, identity surprises, lifecycle coupling |
 | Direct reactive mutation | Signals update registered properties or child ranges | Granular work and stable object identity | Dependency complexity and hidden update ordering |
 | Explicit messages | Components reduce messages into state and request updates | Deterministic sequencing and replay | Boilerplate and coarse invalidation |
-| Hybrid | Structural reconciliation with direct property subscriptions | May bound diff work while retaining composition | Two update paths can diverge or complicate debugging |
+| Ratified hybrid boundary | Direct typed property subscriptions plus keyed reconciliation inside dynamic structural fragments | Bounds diff work while retaining dynamic composition | Paths can diverge unless they emit one mutation record and transaction |
 
 Each route must use the same committed-generation, invalidation, semantics, and
 reentrancy rules from
 [feasibility-spine-contract.md](feasibility-spine-contract.md).
 
-## Common typed IR hypothesis
+## Shared typed compilation contract
 
-The study should test whether every viable frontend can lower into a compact,
-versioned construction IR containing:
+The study must test two compact, versioned, specialized programs linked through
+one schema manifest.
+
+The construction IR contains:
 
 - component or widget type identity;
 - stable explicit key when required;
 - typed property slots and values;
 - child structure and portal or surface target;
 - event or message bindings;
-- style references and inline typed declarations;
+- style program references and permitted instance overrides;
 - semantic overrides permitted by the widget contract;
 - source file, byte span, expansion origin, and component call stack;
 - frontend and schema version.
 
-The IR must not contain a general DOM node API or arbitrary string property bag.
-It may be transient build output rather than runtime storage.
+The style program IR contains:
+
+- registered stylable property, part, state, variant, and token IDs;
+- typed values and reactive expressions;
+- scoped match plans and explicit precedence;
+- inheritance, animation, and invalidation metadata;
+- environmental dependencies and source spans.
+
+The shared linker manifest contains component and property schema versions,
+source maps, frontend version, and compatibility hashes. Neither IR may expose a
+general DOM node API, CSSOM, or arbitrary string property bag. They may be
+transient build outputs rather than runtime storage.
 
 ## Representative fixture
 
@@ -164,6 +184,8 @@ Implement the same `Notes` application in every viable alternative:
 - Toolbar, form fields, button, status, image, scroll area, and virtualized list.
 - Conditional validation message.
 - Keyed insert, move, update, and delete operations.
+- Sustained direct property churn and a local dynamic-branch reconciliation.
+- Local and global typed-token changes that trigger different relayout scopes.
 - Shared theme token and local state-dependent style.
 - Async save operation with cancellation and error state.
 - Custom progress widget with custom drawing, input, focus, and semantics.
@@ -183,27 +205,36 @@ Every candidate must report:
 5. Invalid child type or cardinality.
 6. Duplicate or unstable key.
 7. Invalid bounded style property or value.
-8. Unsupported selector or web syntax.
+8. Unsupported selector, out-of-scope part, or web syntax.
 9. Event callback or message type mismatch.
 10. Recursive component or lifecycle misuse.
 11. Portal or surface target misuse.
-12. Runtime resource or component-load failure where applicable.
+12. Property declared in styles but not registered as stylable.
+13. Typed-token mismatch or reactive dependency cycle.
+14. Construction and style schema or version mismatch.
+15. Runtime resource or component-load failure where applicable.
 
 Score whether the diagnostic identifies the source span, component context,
 expected contract, actual value, actionable correction, and expansion origin.
 
 ## Measurements
 
-Budgets remain pending in `requirements-and-gates.md`. Record raw values for:
+Budgets remain pending in
+[`requirements-and-gates.md`](../requirements-and-gates.md). Record raw values for:
 
 - source lines and tokens for each fixture task;
 - clean build and no-op rebuild;
 - incremental property, text, structure, and style edits;
 - time to usable diagnostics for each invalid fixture;
 - debug and release binary contribution by feature set;
-- runtime parse or load time and retained syntax memory, if any;
+- development IR load time and retained compiled-artifact memory, if reload is
+  implemented;
 - reload time and which state survives;
 - allocations and nodes visited for each update type;
+- reactive writes and coalesced writes, derived values evaluated, components
+  re-evaluated, fragments reconciled, nodes diffed, and property slots changed;
+- dependency fanout, changed edges, dirty layout roots, relayout nodes, and
+  propagation depth;
 - logical-tree source-map completeness;
 - inspection steps needed to trace source, state, layout, semantics, and pixels.
 
@@ -250,7 +281,7 @@ For the custom widget and text field, compare:
 3. Hybrid control only if it has a precise responsibility split.
 
 Record styling, layout, focus, clipping, transforms, scaling, input, text,
-accessibility, capture, and compositing consequences. A hosted control that
+accessibility, surface export, and compositing consequences. A hosted control that
 cannot participate in the declared scene contract is not a transparent drop-in
 replacement.
 
@@ -258,9 +289,9 @@ replacement.
 
 - Scenario classifications and measurement workloads are ratified.
 - The initial widget, script, accessibility, and custom-drawing matrix exists.
-- Candidate frontends and component runtimes have primary-source records with
-  versions and licenses.
-- The common IR hypothesis and runtime update alternatives have disposable probe
+- Candidate frontend implementations and component runtimes have primary-source
+  records with versions and licenses.
+- The specialized IR contract and runtime update lanes have disposable probe
   implementations or clear mock boundaries.
 
 ## Exit evidence
@@ -276,5 +307,6 @@ The study may recommend a route only when it provides:
 - dependency, license, maintenance, and replacement-cost comparison;
 - reasons for rejecting or deferring every other route.
 
-Until that evidence exists, authoring alternatives remain open and no example
-syntax is a compatibility promise.
+Until that evidence exists, exact grammar, tooling, and implementation remain
+open and no example syntax is a compatibility promise. The `.fen`, `ui!`, AOT,
+typed-schema, and browser-boundary constraints remain fixed by ADR-0001.

@@ -1,6 +1,8 @@
 # SRC-0122: OpenH264 software codec
 
 Status: complete
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
 Source tier: maintained source code and official project documentation
 Publisher: Cisco and OpenH264 contributors
 Version: 2.6.0 at commit 652bdb7719f30b52b08e506645a7322ff1b2cc6f
@@ -15,8 +17,8 @@ URLs:
 
 ## Relevance
 
-OpenH264 is a CPU H.264 fallback candidate for real-time communication and
-screen-content workloads.
+OpenH264 is a CPU H.264 fallback candidate for a future external real-time
+communication and screen-content integration.
 
 ## Documented facts
 
@@ -29,7 +31,7 @@ screen-content workloads.
   built or distributed by others. It says parties that build or distribute the
   source themselves are responsible for applicable patent-license obligations.
 
-## Inferences for Fenestra
+## Inferences for a future external integration
 
 - OpenH264 can be tested as a technical H.264 fallback only in the exact binary
   acquisition and redistribution model proposed for the product.

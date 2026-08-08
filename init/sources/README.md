@@ -53,6 +53,10 @@ Prefer sources in this order:
 | SRC-0130 | Skia pictures, bounding hierarchy, and resource cache | Maintained project source | commit 70eb7b04 | 2026-08-07 | complete |
 | SRC-0131 | Salsa incremental computation | Maintained project source and documentation | 0.28.2 at commit 3c5786ab | 2026-08-07 | complete |
 | SRC-0132 | Original R-tree paper | Original research paper and institutional archive | UCB report 1983 and ACM SIGMOD paper 1984 | 2026-08-07 | complete |
+| SRC-0133 | Qt Quick control styles and customization | Maintained project documentation | Qt 6.11.1 | 2026-08-07 | complete |
+| SRC-0134 | Fluent 2 design tokens and control guidance | Official versioned design-system source and documentation | React Components 9.74.5 at commit ed4755cc | 2026-08-07 | complete |
+| SRC-0135 | Slint compiled language and reactive runtime | Maintained project documentation and source | 1.17.1 at commit cf62c975 | 2026-08-07 | complete |
+| SRC-0136 | GNOME design principles and adaptiveness | Official platform design documentation | HIG snapshot at commit 97028eac | 2026-08-07 | complete |
 
 ## Record template
 

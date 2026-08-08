@@ -1,7 +1,9 @@
 # FND-0014: PipeWire transport does not define capture authority
 
 Status: complete
-Questions: RQ-0027, RQ-0031, RQ-0032, RQ-0034, RQ-0035, RQ-0046, RQ-0049
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
+Questions: RQ-0031, RQ-0032, RQ-0046, RQ-0049
 Platform scope: Linux video and audio media graph
 Confidence: high
 
@@ -24,10 +26,11 @@ manager control those concerns.
 
 ## Analysis
 
-With real-time processing enabled, the documented callback restrictions imply a
-small, bounded, nonblocking handoff to downstream work. Replacing obsolete video
-frames, propagating discontinuities, and requesting encoder keyframes are
-proposed policies for EXP-0004, not findings about optimal queue depth.
+For a future external integration with real-time processing enabled, the
+documented callback restrictions imply a small, bounded, nonblocking handoff to
+downstream work. Replacing obsolete video frames, propagating discontinuities,
+and requesting encoder keyframes are retained EXP-0004 proposals, not findings
+about optimal queue depth.
 
 ## Counterevidence and limitations
 
@@ -38,6 +41,7 @@ proposed policies for EXP-0004, not findings about optimal queue depth.
 
 ## Architecture impact
 
-- Separate capture authorization, graph policy, transport, and codec adapters.
-- Keep callbacks free of unbounded work and expose buffer ownership explicitly.
-- Correlate media graph timestamps and clocks rather than UI-thread arrival time.
+- A future external media architecture must separate capture authorization,
+  graph policy, transport, and codec adapters.
+- That integration must keep callbacks free of unbounded work, expose buffer
+  ownership, and correlate graph timestamps rather than UI-thread arrival time.

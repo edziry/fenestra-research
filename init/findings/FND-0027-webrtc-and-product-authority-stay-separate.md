@@ -1,19 +1,21 @@
 # FND-0027: WebRTC transport and product authority stay separate
 
 Status: complete
-Questions: RQ-0032, RQ-0033, RQ-0034, RQ-0035, RQ-0050
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
+Questions: RQ-0032, RQ-0033, RQ-0050
 Platform scope: WebRTC transport and application security boundary
 Confidence: high
 
 ## Statement
 
-The selected WebRTC implementation should own RTP and RTCP, ICE, STUN and TURN
-mechanics, DTLS-SRTP, packetization, pacing, congestion control, and loss
-recovery. Fenestra owns bounded raw-frame, audio-frame, access-unit, and
-adaptation adapters. The application or service owns signaling, user
-authentication, peer and session authorization, capture-source authorization,
-TURN credential issuance, and trust policy. Cryptographic channel authentication
-is not product authorization.
+A future selected WebRTC implementation should own RTP and RTCP, ICE, STUN and
+TURN mechanics, DTLS-SRTP, packetization, pacing, congestion control, and loss
+recovery. A future external media integration owns bounded raw-frame,
+audio-frame, access-unit, and adaptation adapters. The application or service
+owns signaling, user authentication, peer and session authorization,
+capture-source authorization, TURN credential issuance, and trust policy.
+Cryptographic channel authentication is not product authorization.
 
 ## Evidence
 
@@ -26,8 +28,8 @@ is not product authorization.
 
 Keeping product authority outside a replaceable transport prevents an adapter
 from implicitly granting capture or session rights. Keeping protocol pacing and
-congestion in one transport owner avoids an independent Fenestra sender
-competing with the WebRTC control loop. Fenestra still needs a bounded bridge
+congestion in one transport owner avoids an independent sender competing with
+the WebRTC control loop. The external integration still needs a bounded bridge
 from transport targets and recovery signals to capture and encoder controls.
 
 ## Counterevidence and limitations
@@ -40,7 +42,7 @@ from transport targets and recovery signals to capture and encoder controls.
 
 ## Architecture impact
 
-- Define separate transport-session and product-authorization interfaces.
-- Give one WebRTC adapter ownership of pacing and congestion control.
-- Bind capture start, source changes, remote control, and session continuation to
-  explicit application authorization.
+- A future external goal must define separate transport-session and
+  product-authorization interfaces.
+- It should give one WebRTC adapter ownership of pacing and congestion control
+  and bind capture or session authority to explicit application authorization.

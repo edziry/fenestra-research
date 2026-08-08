@@ -38,8 +38,8 @@ authoring layer over a retained native widget engine.
 - The release is a candidate architecture reference for separating declarative
   authoring from retained runtime state.
 - Reuse of Masonry or Xilem remains a hypothesis because their widget and view
-  contracts may not match Fenestra's component, style, surface, and capture
-  requirements.
+  contracts may not match Fenestra's component, style, surface-export, and
+  backend requirements.
 - EXP-0001, EXP-0002, and EXP-0006 should compare reuse with a bounded owned
   spine using the same fixtures.
 

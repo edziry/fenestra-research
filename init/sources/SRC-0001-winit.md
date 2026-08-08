@@ -29,7 +29,7 @@ creation and event delivery.
 ## What this source does not establish
 
 - Complete support for Fenestra transparency, overlay, click-through, IME,
-  accessibility, notification, capture, or packaging requirements.
+  accessibility, notification, or packaging requirements.
 - Compatibility of the beta API with a long-lived Fenestra backend contract.
 - Correct behavior on the environment matrix proposed by Fenestra.
 - Suitability of its event-loop ownership for Fenestra async and scheduling.

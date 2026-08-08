@@ -1,18 +1,20 @@
-# FND-0007: D3D11 is a Windows interop experiment baseline
+# FND-0007: D3D11 is a Windows export-interoperability candidate
 
 Status: complete
+Scope disposition: sharing evidence informs core export; capture and encoding
+recommendations are deferred by ADR-0001
 Questions: RQ-0019, RQ-0027, RQ-0028, RQ-0029
 Platform scope: Windows GPU interop
 Confidence: medium
 
 ## Statement
 
-D3D11 is a documented candidate baseline for the first Windows capture and
-encoding interop experiment because the recorded WGC path supplies D3D11 frames,
-Media Foundation accepts a DXGI device manager for GPU-aware transforms, and
-D3D11 exposes shared resource and synchronization primitives. Documentation
-alone does not show that it is the strongest measured route, and this does not
-select D3D11 as the final Fenestra renderer API.
+D3D11 is a documented candidate for the first Windows owned-resource export
+experiment because it exposes shared resources and synchronization primitives.
+The recorded WGC and Media Foundation paths also use D3D11 in downstream
+capture and media contexts, but those uses are deferred external evidence.
+Documentation alone does not show that D3D11 is the strongest measured export
+route, and this does not select it as the final Fenestra renderer API.
 
 ## Evidence
 
@@ -24,9 +26,10 @@ select D3D11 as the final Fenestra renderer API.
 
 ## Analysis
 
-A D3D11 probe can validate frame contracts, conversion, ownership, fences,
-encoder acceptance, and copy accounting with fewer unproven bridges. Renderer
-candidates over wgpu, D3D12, or Skia must still be compared for interop cost.
+A D3D11 probe can validate owned-resource descriptors, ownership, fences,
+synthetic-consumer import, and copy accounting with fewer unproven bridges.
+Renderer candidates over wgpu, D3D12, or Skia must still be compared for
+interop cost. Encoder acceptance belongs to a future external media probe.
 
 ## Counterevidence and limitations
 
@@ -38,5 +41,7 @@ candidates over wgpu, D3D12, or Skia must still be compared for interop cost.
 
 ## Architecture impact
 
-- Use D3D11 as one EXP-0002 and EXP-0004 baseline.
+- Use D3D11 as one EXP-0002 owned-resource export baseline.
+- A future external goal may reuse the WGC and Media Foundation evidence in
+  EXP-0003 or EXP-0004 without assigning those responsibilities to Fenestra.
 - Do not close RQ-0019 until renderer candidates produce comparable copy ledgers.

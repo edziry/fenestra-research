@@ -1,6 +1,8 @@
 # SRC-0115: GStreamer Rust bindings
 
 Status: complete
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
 Source tier: maintained source code and project documentation
 Publisher: GStreamer project contributors
 Version: 0.25.3 at commit 4e20c0caa0100421080f081065e51f9341ba4693
@@ -29,10 +31,10 @@ application-facing source and sink elements.
 - The Rust crates use MIT or Apache-2.0 terms. Those terms do not replace the
   license obligations of linked GStreamer libraries, plugins, or codecs.
 
-## Inferences for Fenestra
+## Inferences for a future external integration
 
-- The bindings permit a Rust adapter without making GStreamer types the public
-  Fenestra raw-frame or encoded-access-unit contract.
+- The bindings permit a Rust adapter without making GStreamer types the future
+  integration's raw-frame or encoded-access-unit contract.
 - A probe must pin crate versions, native runtime, plugin paths, features, and
   distribution artifacts together.
 
@@ -43,4 +45,4 @@ application-facing source and sink elements.
 - The bindings do not prove that required hardware memory types and encoders are
   available on a target installation.
 - The source does not determine queue policy, transport ownership, or codec
-  distribution policy for Fenestra.
+  distribution policy for a future external integration.

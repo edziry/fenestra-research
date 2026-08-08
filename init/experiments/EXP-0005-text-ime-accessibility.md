@@ -3,7 +3,9 @@
 Status: proposed
 Owner: unassigned
 Questions: RQ-0010, RQ-0011, RQ-0012, RQ-0013, RQ-0043, RQ-0048
-Feasibility gates: FG-0003, FG-0006 partial
+Primary requirements: REQ-TEXT-001 to REQ-TEXT-002, REQ-IME-001,
+REQ-INPUT-001 to REQ-INPUT-002, REQ-A11Y-001 to REQ-A11Y-002
+Feasibility gates: FG-0003, FG-0005 partial, FG-0006 partial, FG-0009 partial
 
 ## Hypothesis
 
@@ -29,6 +31,16 @@ Build one custom-drawn editable control with:
 - Native X11 XIM and XKB with Orca or AT-SPI clients.
 - XWayland recorded separately where it changes behavior.
 
+## Global shortcut adjunct
+
+Global shortcuts are an optional platform capability, not part of in-app key
+routing. For every claimed environment, probe one named native registration
+path and record registration, activation, conflict, duplicate ownership,
+revocation, process restart, layout change, focus independence, identity, and
+sandbox or compositor restrictions. Windows, Wayland portal or compositor,
+native X11, and XWayland paths remain separate; an unavailable route returns a
+typed result.
+
 ## Required observations
 
 - Conversions among UTF-8 bytes, scalar values, grapheme clusters, and native
@@ -38,6 +50,8 @@ Build one custom-drawn editable control with:
 - Synchronization among edited text, layout, semantic state, and reentrant
   accessibility callbacks.
 - End-to-end assistive-technology behavior, not only inspector output.
+- Global-shortcut capability, registration owner, activation source, conflict,
+  revocation, and lifecycle behavior independently from focused key events.
 
 ## Success conditions
 
@@ -47,10 +61,13 @@ Build one custom-drawn editable control with:
 - Reentrant callbacks do not deadlock, observe torn state, or block the UI beyond
   the ratified latency gate.
 - Unsupported IME or semantic behavior is detected and scoped explicitly.
+- Unsupported global shortcuts, conflicts, and revoked registrations are
+  reported without stealing or silently replacing in-application shortcuts.
 
 ## Artifacts
 
 - Probe source, text corpus, event traces, and environment manifests.
 - Text index and editing contract findings.
 - IME and accessibility capability matrices.
+- Global-shortcut capability and lifecycle matrix.
 - Raw interoperability results with assistive technologies.

@@ -7,7 +7,8 @@ contracts, and security experiment results for the initial feasibility study.
 
 | Artifact | Status | Purpose |
 | --- | --- | --- |
-| [threat-model.md](threat-model.md) | proposed | Define assets, trust boundaries, threats, invariants, and verification work |
+| [threat-model.md](threat-model.md) | active | Define core UI and owned-surface export assets, trust boundaries, threats, invariants, and verification work |
+| [control-traceability.md](control-traceability.md) | active | Map every threat to affected requirements, risks, experiments, and explicit gaps |
 
 Security conclusions require platform evidence and adversarial experiments.
 Documentation of an API permission model is not proof that the complete Fenestra

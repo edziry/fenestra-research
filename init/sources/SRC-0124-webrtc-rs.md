@@ -1,6 +1,8 @@
 # SRC-0124: webrtc-rs WebRTC stack
 
 Status: complete
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
 Source tier: maintained source code and project documentation
 Publisher: webrtc-rs contributors
 Version: 0.20.0 at commit 97081d75d65fa24bf916f2857072f8a78d6168d7
@@ -16,8 +18,8 @@ URLs:
 
 ## Relevance
 
-webrtc-rs is a Rust WebRTC candidate with a higher-level asynchronous
-PeerConnection API and a separate sans-I/O core.
+webrtc-rs is a Rust WebRTC candidate for a future external integration, with a
+higher-level asynchronous PeerConnection API and a separate sans-I/O core.
 
 ## Documented facts
 
@@ -31,7 +33,7 @@ PeerConnection API and a separate sans-I/O core.
   changes.
 - The repository carries MIT and Apache-2.0 licenses.
 
-## Inferences for Fenestra
+## Inferences for a future external integration
 
 - The higher-level API can reduce PeerConnection integration work compared with
   direct sans-I/O control.
@@ -45,4 +47,4 @@ PeerConnection API and a separate sans-I/O core.
   recovery, bitrate targets, keyframe requests, timers, and queue bounds.
 - The stack does not establish a hardware or software media encoder path.
 - Interoperability, runtime integration, API stability, and long-run recovery
-  remain unmeasured for Fenestra.
+  remain unmeasured for a Fenestra ecosystem integration.

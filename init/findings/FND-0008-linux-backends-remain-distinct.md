@@ -8,9 +8,9 @@ Confidence: high
 ## Statement
 
 Native Wayland, native X11, and XWayland have different object, window-policy,
-coordinate, capture, and security contracts. Fenestra must record them as
-separate backends or execution environments rather than one generic Linux
-desktop capability.
+coordinate, global-observation, input-authority, and security contracts.
+Fenestra must record them as separate backends or execution environments rather
+than one generic Linux desktop capability.
 
 ## Evidence
 

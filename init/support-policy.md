@@ -1,8 +1,10 @@
 # Provisional support policy
 
-Status: proposed
+Status: active
+Ratification: backend families complete under ADR-0001; exact rows remain open
 Workstream: WS-00
-Questions: RQ-0002, RQ-0022 to RQ-0025, RQ-0044 to RQ-0048
+Questions: RQ-0002, RQ-0022 to RQ-0025, RQ-0044, RQ-0045, RQ-0047,
+RQ-0048, RQ-0051, RQ-0052
 
 This policy defines how support claims will be made. It intentionally does not
 choose exact minimum versions until primary-source and experiment evidence is
@@ -17,7 +19,11 @@ recorded.
 Research coverage is broader than the first product support tier. Testing a
 combination does not automatically promise it.
 
-## Backend candidates
+## Tier A backend families
+
+Windows, native Wayland, and native X11 are ratified Tier A research targets.
+Their exact versions, environments, packaging modes, hardware rows, and eventual
+support minima remain evidence-dependent.
 
 ### Windows
 
@@ -43,10 +49,10 @@ Research as separate dimensions:
 - Core and versioned protocols.
 - Compositor and desktop environment.
 - Portal implementation and version.
-- PipeWire and session-manager versions.
+- Desktop service and portal versions required by active UI integrations.
 - Native host and sandboxed packaging.
-- Optional compositor protocols for layers, capture, input, scaling, and
-  synchronization.
+- Optional compositor protocols for layers, input, scaling, resource export,
+  and synchronization.
 
 A compositor-specific capability is never labeled portable.
 
@@ -57,7 +63,7 @@ input stack, and desktop environment. Its global observation and input behavior
 must be evaluated against the product security model rather than treated only as
 additional capability.
 
-### XWayland
+### XWayland compatibility
 
 Record XWayland separately from native X11 for:
 
@@ -65,10 +71,14 @@ Record XWayland separately from native X11 for:
 - Input and text integration.
 - Window-manager interaction.
 - Composition and presentation.
-- Capture and global observation.
+- Global observation and input-injection authority.
 - Security and permission behavior.
 
 Native X11 results are not inherited by XWayland.
+
+XWayland is a separately measured compatibility environment, not an initial
+Tier A family. A later decision may promote exact rows only with owned CI and a
+bounded support cost.
 
 ## Capability support record
 
@@ -95,7 +105,7 @@ Exact rows remain pending source research, but the investigation must include:
 | Family | Required distinctions |
 | --- | --- |
 | Windows | Current serviced builds, packaged/unpackaged, local/remote, integrity, integrated/discrete/hybrid GPU |
-| Wayland | Representative GNOME, KDE, and wlroots environments with named portal and PipeWire stacks |
+| Wayland | Representative GNOME, KDE, and wlroots environments with named desktop-service and portal stacks |
 | Native X11 | Named X server, window manager, compositor, desktop, and required extensions |
 | XWayland | Named Wayland compositor and XWayland version, recorded separately from native X11 |
 | Hardware | Intel, AMD, and NVIDIA candidates; integrated, discrete, hybrid, same-adapter, and cross-adapter paths where claimed |
@@ -109,14 +119,16 @@ This matrix is a research requirement, not a promise to support every row.
 ### Tier A: Core UI support
 
 Must pass the ratified conventional UI, text, accessibility, presentation,
-recovery, and authoring scenarios. A release cannot claim the backend without
-continuous verification.
+advanced 2D graphics, high-churn reactivity, owned-surface export, recovery, and
+authoring scenarios. A release cannot claim the backend without continuous
+verification.
 
 ### Tier B: Optional first-party adapters
 
-Capabilities such as notifications, overlays, capture, audio, and encoding may
-have narrower environment matrices. They must expose runtime discovery and
-cannot silently degrade a security or privacy guarantee.
+Capabilities such as notifications and platform-specific overlay integration
+may have narrower environment matrices. Native capture, audio, encoding, and
+transport require a separate external-adapter goal and cannot acquire a Tier B
+promise from the initial core research.
 
 ### Tier C: Experimental integrations
 
@@ -138,9 +150,20 @@ A fallback is acceptable only when it:
 - Reports user-visible degradation where relevant.
 - Has its own tests and support record.
 
-Examples to investigate include software rendering, CPU or shared-memory frame
-transfer, flattened alpha, portal-mediated selection, and capability absence.
-These are candidates, not approved fallbacks.
+Examples to investigate include software rendering, a bounded CPU or
+shared-memory surface-export path, integer scaling when fractional scaling is
+unavailable, and full redraw when partial damage is unavailable. These are
+candidates, not approved fallbacks.
+
+Portal-mediated capture selection is retained only as deferred adapter evidence;
+it is not a core fallback.
+
+## Mobile horizon
+
+Android and iOS have no initial support tier. Core architecture reviews still
+record assumptions about input modality, touch, density, safe areas, lifecycle
+suspension, memory pressure, and surface recreation so a later mobile study can
+evaluate the design without inheriting hidden desktop-only constraints.
 
 ## Version and evidence lifecycle
 
@@ -154,10 +177,10 @@ These are candidates, not approved fallbacks.
 ## Open policy decisions
 
 - Minimum supported Windows build and packaging modes.
-- Whether Wayland and native X11 are both Tier A at first release.
-- Whether XWayland is a product tier or only a tested compatibility environment.
 - Required Linux desktops, compositors, portals, and sandbox model.
 - Software-rendering requirement.
 - Minimum accessibility widget and pattern matrix.
 - Required GPU vendors and hybrid configurations.
-- Which optional adapters are first-party release commitments.
+- Whether exact XWayland rows should be promoted beyond compatibility coverage.
+- Which optional system adapters, excluding deferred capture and media, are
+  first-party release commitments.

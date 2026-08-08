@@ -1,14 +1,17 @@
 # Media pipeline, encoder, and transport candidate matrix
 
-Status: active
+Status: deferred
+Decision: ADR-0001
+Owner: OWN-ECOSYSTEM
 Accessed: 2026-08-07
-Questions: RQ-0027 to RQ-0029, RQ-0031 to RQ-0035, RQ-0037 to
-RQ-0039, RQ-0050
+Future-goal questions retained: RQ-0029, RQ-0031, RQ-0032, RQ-0050
+Boundary decision history: RQ-0033
 
-This matrix compares maintained candidates and their boundaries. It is research
-input, not an architecture decision or a product support statement. Version and
-license evidence is recorded in SRC-0114 to SRC-0125. Existing Windows Media
-Foundation evidence is in SRC-0040 to SRC-0044.
+This matrix remains valid background for a future external media goal. No
+candidate in it is part of the initial Fenestra core dependency decision, and
+EXP-0004 is not executable under the current scope. Version and license evidence
+is retained in SRC-0114 to SRC-0125; Windows Media Foundation evidence remains
+in SRC-0040 to SRC-0044.
 
 ## Candidate comparison
 
@@ -30,7 +33,7 @@ Foundation evidence is in SRC-0040 to SRC-0044.
 | Owner | Responsibilities to test |
 | --- | --- |
 | Capture adapter | Permission-correct source lifetime, raw frame metadata, acquire and release synchronization, and source discontinuities |
-| Fenestra media coordinator | Bounded raw, audio, and encoded queues; frame-age and drop policy; clock correlation; capability fallback; telemetry; and the bridge from transport feedback to capture and encoder controls |
+| External media coordinator | Bounded raw, audio, and encoded queues; frame-age and drop policy; clock correlation; capability fallback; telemetry; and the bridge from transport feedback to capture and encoder controls |
 | Encoder adapter | Input-memory acceptance, conversion boundary, rate target, frame rate, resolution, keyframe or IDR, reconfigure or recreate, codec configuration, flush, drain, and encoded access-unit ordering |
 | WebRTC engine | ICE, STUN and TURN mechanics, DTLS-SRTP, RTP and RTCP, packetization, retransmission and FEC accounting, pacing, congestion estimation and control, and transport loss recovery |
 | Application or service | Signaling, user authentication, peer and session authorization, capture-source authorization, TURN credential issuance, and trust policy |
@@ -56,7 +59,7 @@ fallback at every edge. A report may claim `zero CPU pixel copies` only for the
 measured path. It does not claim that an encoder, driver, or other opaque
 component performs no internal copy.
 
-## EXP-0004 comparison requirements
+## Deferred EXP-0004 comparison requirements
 
 Every candidate lane must record:
 
@@ -78,7 +81,7 @@ Every candidate lane must record:
 
 ## Non-decisions
 
-- GStreamer is not selected as the Fenestra media architecture.
+- GStreamer is not selected for any future external media integration.
 - FFmpeg is not selected as the only codec or pipeline route.
 - Vulkan Video is not assumed available wherever Vulkan rendering works.
 - NVENC, VA-API, and Media Foundation are not universal platform guarantees.

@@ -1,9 +1,11 @@
 # Invalidation and scene alternatives
 
-Status: proposed
+Status: active
+Decision: ADR-0001
 Workstreams: WS-04, WS-05, WS-09, WS-10
-Questions: RQ-0009, RQ-0013 to RQ-0021, RQ-0035, RQ-0036, RQ-0038
-Experiments: EXP-0001 and EXP-0006
+Questions: RQ-0009, RQ-0013 to RQ-0021, RQ-0035, RQ-0036, RQ-0038,
+RQ-0053
+Experiments: EXP-0001, EXP-0006 to EXP-0008
 Last updated: 2026-08-07
 
 This document turns the recorded invalidation, scene, damage, hit-test,
@@ -40,6 +42,23 @@ The following are recorded facts from the inspected sources:
 
 These facts constrain correctness and experiment design. They do not select an
 implementation.
+
+Update production, derived invalidation, layout, scene representation, damage,
+and hit-test indexing are independent axes. A benchmark must not attribute the
+benefit of one axis to another merely because they were tested in one combined
+lane.
+
+## Update producer alternatives
+
+| ID | Producer | Purpose in experiments |
+| --- | --- | --- |
+| U1 | Re-evaluate and reconcile a complete description | Correctness and generic-reconciliation baseline, not the ratified default |
+| U2 | Direct updates to registered typed property slots | Isolate non-structural reactive cost and fanout |
+| U3 | Direct slots plus keyed reconciliation inside dirty structural fragments | Ratified candidate boundary for dynamic composition |
+
+Every producer emits the same typed mutation record and enters the same
+transaction. A signal or component cannot mutate layout, scene, GPU resources,
+or a native surface directly.
 
 ## Invalidation alternatives
 
@@ -100,6 +119,18 @@ subproblems use dependency-tracked queries.
 
 This is a candidate combination, not the assumed outcome. EXP-0006 must compare
 it with I1 through I3 under identical workloads.
+
+## Layout alternatives
+
+| ID | Layout strategy | Primary cost or risk to measure |
+| --- | --- | --- |
+| L1 | Full layout for the affected window | Complete traversal cost and simple correctness |
+| L2 | Merged dirty layout roots with intrinsic propagation to ancestors and changed constraints to descendants | Root selection, repeated visits, and dependency completeness |
+| L3 | L2 plus memoized measurements and equality cutoffs | Cache keys, equality cost, cycles, and stale-result risk |
+
+All lanes retain full layout as an oracle and fallback. Global dependencies,
+unknown custom measurement, invalid cache state, or failed validation must be
+able to select L1 without publishing a partial generation.
 
 ## Scene publication alternatives
 
@@ -178,16 +209,32 @@ bounded renderer-owned work rather than perform unbounded UI-thread cleanup.
 
 ## Crossover model to test
 
-EXP-0006 should compare measured incremental cost:
+EXP-0006 should first separate update and layout cost:
 
-T_incremental = T_diff + T_regions + T_dirty_build + T_dirty_gpu +
-T_partial_present
+```text
+T_update = T_signal + T_derived + T_component_eval + T_local_diff
+         + T_mutation_commit
+
+T_derived_ui = T_style_match + T_intrinsic + T_layout + T_semantics
+             + T_hit_test + T_scene
+```
+
+It then compares measured incremental rendering cost:
+
+```text
+T_incremental_render = T_regions + T_dirty_build + T_dirty_gpu
+                     + T_partial_present
+```
 
 against measured full cost:
 
-T_full = T_full_build + T_full_gpu + T_full_present
+```text
+T_full = T_full_update + T_full_layout + T_full_build + T_full_gpu
+       + T_full_present
+```
 
-Candidate predictors include dirty-node ratio, damaged-area ratio, region count,
+Candidate predictors include reactive fanout, fragment size, dirty-layout-root
+count, relayout depth, dirty-node ratio, damaged-area ratio, region count,
 fragmentation, effect and readback flags, primitive count, upload bytes, cache
 pressure, surface pixels, and submissions in flight. Any adaptive policy must
 record its inputs and choice, use bounded state, and test hysteresis. Values from
@@ -212,6 +259,8 @@ other engines are inputs to comparison, not default Fenestra thresholds.
 No source record closes the following choices:
 
 - Explicit invalidation versus dependency tracking versus full recomputation.
+- Direct slots versus local structural reconciliation cost and boundary size.
+- Full layout versus dirty roots and memoized equality cutoffs.
 - Display list versus mutable retained scene versus immutable segments or hybrid.
 - Rectangle set versus tiles and the threshold for full damage.
 - Flat or hierarchical traversal versus dynamic or rebuilt spatial indexes.

@@ -1,0 +1,42 @@
+# Feasibility gate control traceability
+
+Status: active
+Decision: ADR-0001
+Last updated: 2026-08-07
+
+This matrix is the canonical crosswalk from each feasibility gate to the
+requirements, risks, and threats that it must account for. Question, finding,
+experiment, decision, and status evidence remains canonical in
+[evidence-ledger.md](evidence-ledger.md).
+
+`to` denotes an inclusive range within one ID family. A requirement listed on a
+platform gate is an obligation to validate it on that platform; its subsystem
+gate remains the primary owner.
+
+| Gate | Requirements | Risks | Threats |
+| --- | --- | --- | --- |
+| FG-0001 | REQ-AUTH-001 to REQ-AUTH-007; REQ-REACT-001 to REQ-REACT-002; REQ-STYLE-002 to REQ-STYLE-004; REQ-WIDGET-001; REQ-DESIGN-001; REQ-BP-001 | RSK-0001; RSK-0012; RSK-0015; RSK-0016; RSK-0028; RSK-0032 | TM-0001; TM-0002; TM-0003; TM-0013; TM-0019 |
+| FG-0002 | REQ-REACT-002; REQ-STYLE-001 to REQ-STYLE-004; REQ-LAYOUT-001 to REQ-LAYOUT-004; REQ-WIDGET-001; REQ-DESIGN-001 | RSK-0001; RSK-0006; RSK-0012; RSK-0016; RSK-0028; RSK-0032 | TM-0001; TM-0019 |
+| FG-0003 | REQ-AUTH-006; REQ-TEXT-001 to REQ-TEXT-002; REQ-IME-001; REQ-INPUT-001 to REQ-INPUT-002; REQ-A11Y-001 to REQ-A11Y-002; REQ-WIDGET-001; REQ-DESIGN-001 | RSK-0004; RSK-0005; RSK-0015; RSK-0021; RSK-0032 | TM-0002; TM-0012 to TM-0014; TM-0016 |
+| FG-0004 | REQ-AUTH-003; REQ-AUTH-006; REQ-REACT-001 to REQ-REACT-002; REQ-LAYOUT-003 to REQ-LAYOUT-004; REQ-WIDGET-001; REQ-DESIGN-001; REQ-GFX-001 to REQ-GFX-002; REQ-TREE-001; REQ-INV-001; REQ-HIT-001; REQ-FRAME-001; REQ-RENDER-001 to REQ-RENDER-003; REQ-RESOURCE-001; REQ-RECOVERY-001; REQ-PLAT-002 to REQ-PLAT-003; REQ-EXPORT-001 to REQ-EXPORT-003; REQ-COPY-001; REQ-COLOR-001; REQ-BP-001; REQ-OBS-001 | RSK-0006; RSK-0007; RSK-0009; RSK-0012; RSK-0015; RSK-0023; RSK-0024; RSK-0028 to RSK-0032 | TM-0001 to TM-0006; TM-0012; TM-0013; TM-0015; TM-0016; TM-0019 |
+| FG-0005 | REQ-PLAT-001 to REQ-PLAT-002; REQ-WIN-001 to REQ-WIN-002; REQ-NOTIFY-001; REQ-TEXT-001 to REQ-TEXT-002; REQ-IME-001; REQ-INPUT-001 to REQ-INPUT-002; REQ-HIT-001; REQ-A11Y-001 to REQ-A11Y-002; REQ-WIDGET-001; REQ-DESIGN-001; REQ-GFX-001 to REQ-GFX-002; REQ-EXPORT-001 to REQ-EXPORT-003; REQ-COPY-001; REQ-COLOR-001; REQ-BP-001; REQ-RECOVERY-001; REQ-TEST-001 | RSK-0003; RSK-0007; RSK-0009; RSK-0017; RSK-0019; RSK-0021; RSK-0024; RSK-0032 | TM-0002; TM-0004 to TM-0006; TM-0012 to TM-0014; TM-0016 |
+| FG-0006 | REQ-PLAT-001 to REQ-PLAT-002; REQ-LINUX-001 to REQ-LINUX-002; REQ-NOTIFY-001; REQ-TEXT-001 to REQ-TEXT-002; REQ-IME-001; REQ-INPUT-001 to REQ-INPUT-002; REQ-HIT-001; REQ-A11Y-001 to REQ-A11Y-002; REQ-WIDGET-001; REQ-DESIGN-001; REQ-GFX-001 to REQ-GFX-002; REQ-EXPORT-001 to REQ-EXPORT-003; REQ-COPY-001; REQ-COLOR-001; REQ-BP-001; REQ-RECOVERY-001; REQ-TEST-001 | RSK-0002; RSK-0003; RSK-0007 to RSK-0009; RSK-0017; RSK-0020; RSK-0021; RSK-0024; RSK-0032 | TM-0002; TM-0004 to TM-0006; TM-0011 to TM-0014; TM-0016 |
+| FG-0007 | REQ-EXPORT-001 to REQ-EXPORT-003; REQ-COPY-001; REQ-COLOR-001; REQ-BP-001; REQ-SEC-001 to REQ-SEC-002; REQ-RESOURCE-001; REQ-RECOVERY-001; REQ-OBS-001; REQ-MEDIA-001 as a boundary | RSK-0007; RSK-0009; RSK-0010 as a boundary; RSK-0012; RSK-0013; RSK-0018 as a boundary; RSK-0022 to RSK-0024; RSK-0027; RSK-0031 | TM-0003 to TM-0006; TM-0009; TM-0015 |
+| FG-0008 | REQ-CAP-001 to REQ-CAP-002; REQ-FRAMEABI-001; REQ-ENC-001; REQ-AUDIO-001; REQ-AV-001; REQ-MEDIA-001 only as a boundary; REQ-DEP-001 | RSK-0010; RSK-0011; RSK-0018; RSK-0022; RSK-0025; RSK-0026 | TM-0007; TM-0008; TM-0010, all deferred |
+| FG-0009 | REQ-SEC-001 to REQ-SEC-002; REQ-EXPORT-001 to REQ-EXPORT-003; REQ-BP-001; REQ-RESOURCE-001; REQ-RECOVERY-001; REQ-OBS-001; REQ-REACT-001 to REQ-REACT-002; REQ-INPUT-001 to REQ-INPUT-002; REQ-A11Y-001 to REQ-A11Y-002; REQ-PLAT-002; REQ-LINUX-002; REQ-DEP-001 | RSK-0009; RSK-0012; RSK-0013; RSK-0015; RSK-0020; RSK-0022; RSK-0023; RSK-0027; RSK-0028; RSK-0031 | TM-0001 to TM-0006; TM-0009; TM-0011 to TM-0019 |
+| FG-0010 | REQ-AUTH-002; REQ-AUTH-004 to REQ-AUTH-005; REQ-AUTH-007; REQ-REACT-001 to REQ-REACT-002; REQ-STYLE-004; REQ-WIDGET-001; REQ-DESIGN-001; REQ-GFX-001 to REQ-GFX-002; REQ-PLAT-002 to REQ-PLAT-003; REQ-MEDIA-001; REQ-DEP-001; REQ-OBS-001; REQ-TEST-001 | RSK-0008; RSK-0010; RSK-0014; RSK-0016 to RSK-0018; RSK-0029 to RSK-0032 | TM-0016; TM-0017; TM-0018 |
+| FG-0011 | Derived union of FG-0001 to FG-0010 | Derived union; do not maintain a duplicate list | Derived union; deferred threats count as explicitly deferred scope |
+
+## Interpretation rules
+
+- REQ-MEDIA-001 protects the core boundary. It is not favorable feasibility
+  evidence for FG-0008.
+- Every active threat contributes to FG-0009. Other gate links identify the
+  affected subsystem or platform.
+- TM-0007, TM-0008, and TM-0010 belong only to deferred FG-0008 and cannot pass
+  or block the initial core verdict.
+- FG-0011 is computed from the preceding rows so a second manually maintained
+  list cannot diverge.
+- Changes to this matrix must remain reciprocal with
+  [risk-traceability.md](risk-traceability.md) and
+  [security/control-traceability.md](security/control-traceability.md).

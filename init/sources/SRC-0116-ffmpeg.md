@@ -1,6 +1,8 @@
 # SRC-0116: FFmpeg libraries and hardware frame APIs
 
 Status: complete
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
 Source tier: maintained source code and official project documentation
 Publisher: FFmpeg project
 Advertised stable version: 8.1.2 at commit 38b88335f99e76ed89ff3c93f877fdefce736c13
@@ -20,7 +22,7 @@ URLs:
 ## Relevance
 
 FFmpeg is a cross-platform codec, format, filter, protocol, and hardware-frame
-toolbox that can sit below a Fenestra-owned media coordinator.
+toolbox that can sit below a future external media coordinator.
 
 ## Documented facts
 
@@ -37,7 +39,7 @@ toolbox that can sit below a Fenestra-owned media coordinator.
   GPL, and enabling nonfree components creates a build that the project says is
   not redistributable under ordinary FFmpeg terms.
 
-## Inferences for Fenestra
+## Inferences for a future external integration
 
 - FFmpeg is a strong codec, conversion, and muxing adapter candidate, but its
   low-level APIs do not replace bounded queues, A/V clock policy, session

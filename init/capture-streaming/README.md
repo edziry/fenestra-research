@@ -1,10 +1,31 @@
 # Capture and streaming research
 
+Status: deferred
+Decision: ADR-0001
+Owner: OWN-ECOSYSTEM
+
+This directory preserves the initial native capture, audio, encoding, and
+transport investigation for a future external ecosystem goal. It is not an
+active Fenestra core workstream and cannot pass or fail the initial core verdict.
+
+The only active boundary is safe export of a Fenestra-owned resource. Its
+contract lives in
+[the feasibility spine](../architecture/feasibility-spine-contract.md) and
+[EXP-0002](../experiments/EXP-0002-owned-surface-export-lease.md). Everything
+after that lease, including downstream conversion, codecs, encoding, adaptation,
+and transport, belongs to an application or external crate unless a later ADR
+starts a new goal. Native platform capture and audio are separate external
+source paths; they do not consume the lease as capture.
+
+The remaining material below is retained as historical evidence. Its proposed
+contracts and matrices are not current core requirements.
+
 Capture and streaming are a family of capabilities, not one path. Conclusions
 must remain separate for:
 
 1. Exporting a Fenestra-owned offscreen render surface.
-2. Exporting a Fenestra-owned presented window through a direct resource path.
+2. Exporting a Fenestra-owned resource associated with a presentable surface
+   through a direct resource path.
 3. Capturing a Fenestra-owned presented window through a platform capture API.
 4. Capturing a third-party native window.
 5. Capturing a monitor.
@@ -41,9 +62,9 @@ State whether this means an OS-provided desktop image, a selected monitor set, o
 a Fenestra-created composition. Do not infer arbitrary desktop access from the
 ability to export a Fenestra-owned surface.
 
-## Pipeline contract
+## Retained future-goal pipeline proposal
 
-Research each edge in this abstract pipeline:
+A future external media goal would research each edge in this abstract pipeline:
 
 ```text
 source
@@ -59,7 +80,7 @@ transport feedback
   -> capture, conversion, and encoder controls
 ```
 
-The study must decide which layer owns adaptation and recovery.
+That future goal must decide which layer owns adaptation and recovery.
 
 ### Current media candidate baseline
 
@@ -114,7 +135,7 @@ The contract must include codec configuration and extradata, profile, level,
 bitstream framing, PTS, DTS, duration, keyframe status, temporal and spatial
 layer, reconfiguration generation, flush, drain, end-of-stream, and ownership.
 
-## Required research areas
+## Retained future-goal research areas
 
 ### Capture and platform behavior
 
@@ -177,15 +198,10 @@ operations; they do not claim absolute zero-copy when internals are unknown.
   RTCP, packetization, pacing, jitter, retransmission, congestion and loss
   recovery, ICE, STUN and TURN mechanics, and DTLS-SRTP. Record applicable
   product signaling and authority requirements separately for every adapter.
-- Whether Fenestra owns only raw video, audio, and encoded access-unit contracts
-  or provides adapters to a maintained transport stack. When that adapter is
-  WebRTC, the selected stack owns RTP and RTCP, ICE, STUN and TURN mechanics,
-  DTLS-SRTP, packetization, pacing, congestion control, and loss recovery. Across
-  every adapter, the selected stack owns transport mechanics and channel
-  security; the application or service owns applicable product signaling,
-  authentication, authorization, credential issuance, and trust policy; and
-  Fenestra owns bounded frame and access-unit adapters plus the bridge from
-  transport feedback to capture and encoder controls.
+- A future external integration, not the Fenestra core, would own raw video,
+  audio, encoded access-unit, feedback, and maintained transport adapters. The
+  application or service would still own applicable product signaling,
+  authentication, authorization, credential issuance, and trust policy.
 
 ### Security and privacy
 
@@ -210,7 +226,7 @@ operations; they do not claim absolute zero-copy when internals are unknown.
 - Threat-model malicious peers, malformed media, resource exhaustion, sensitive
   UI, capture recursion, codec drivers, and session-stop behavior.
 
-## Experiments
+## Retained future-goal experiments
 
 - End-to-end source to frame lease, GPU conversion, hardware encoder, and bounded
   fallback for each mandatory source class and platform.
@@ -229,7 +245,7 @@ operations; they do not claim absolute zero-copy when internals are unknown.
 - Visual correctness for alpha, color, HDR, cursor, crop, rotation, stride, and
   mixed-DPI composition.
 
-## Measurements
+## Retained future-goal measurements
 
 Ratify budgets before decision runs. Pre-ratification reference or debug runs do
 not resolve gates. Record p50, p95, and p99 where applicable for acquire wait,

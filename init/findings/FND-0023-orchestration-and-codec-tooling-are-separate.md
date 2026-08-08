@@ -1,8 +1,9 @@
 # FND-0023: Pipeline orchestration and codec tooling are separate choices
 
 Status: complete
-Questions: RQ-0027, RQ-0029, RQ-0031, RQ-0032, RQ-0037, RQ-0039,
-RQ-0050
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
+Questions: RQ-0029, RQ-0031, RQ-0032, RQ-0050
 Platform scope: cross-platform media architecture
 Confidence: high
 
@@ -11,9 +12,9 @@ Confidence: high
 GStreamer and FFmpeg are not interchangeable architecture decisions. GStreamer
 makes clocks, negotiation, queues, and graph orchestration first-class runtime
 concepts, while FFmpeg exposes lower-level codec, filter, muxing, and
-hardware-frame primitives. Fenestra should preserve independent frame and
-access-unit contracts so either model can be evaluated without coupling the
-public architecture to both.
+hardware-frame primitives. A future external media integration should preserve
+independent frame and access-unit contracts so either model can be evaluated
+without coupling its public architecture to both.
 
 ## Evidence
 
@@ -26,9 +27,9 @@ public architecture to both.
 ## Analysis
 
 A full media graph and a bounded codec adapter solve different responsibilities.
-Fenestra can compare a GStreamer lane with direct native and FFmpeg-backed lanes
-only if its raw frame, audio frame, encoded access unit, clock, and cancellation
-contracts do not expose one candidate's internal types.
+A future external integration can compare a GStreamer lane with direct native
+and FFmpeg-backed lanes only if its raw frame, audio frame, encoded access unit,
+clock, and cancellation contracts do not expose one candidate's internal types.
 
 ## Counterevidence and limitations
 
@@ -39,6 +40,8 @@ contracts do not expose one candidate's internal types.
 
 ## Architecture impact
 
-- Keep pipeline orchestration and codec selection as separate EXP-0004 axes.
-- Preserve replaceable capture, encoder, and transport adapters.
+- A future goal should keep pipeline orchestration and codec selection as
+  separate EXP-0004 axes.
+- That integration should preserve replaceable capture, encoder, and transport
+  adapters.
 - Do not select or reject either candidate from documentary feature counts.

@@ -2,13 +2,18 @@
 
 Status: active
 Workstreams: WS-03, WS-05, WS-07, WS-08, WS-09
-Questions: RQ-0011, RQ-0012, RQ-0016, RQ-0019, RQ-0023 to RQ-0035,
-RQ-0044 to RQ-0049
+Questions: RQ-0011, RQ-0012, RQ-0016, RQ-0019, RQ-0021, RQ-0023 to
+RQ-0025, RQ-0027, RQ-0028, RQ-0030, RQ-0034, RQ-0035, RQ-0044,
+RQ-0045, RQ-0047, RQ-0048, RQ-0051
 Last updated: 2026-08-07
 
-This map is based on official project documentation in SRC-0045 to SRC-0104.
-It distinguishes documented contracts, architectural inference, and proposed
-experiments. It is not a Linux support commitment.
+This map uses official project documentation in SRC-0045 to SRC-0104 and distinguishes
+documented contracts, architectural inference, and proposed experiments. It is not a Linux support commitment.
+
+ADR-0001 keeps owned-resource export active and defers native capture, audio,
+encoding, and transport to a future external ecosystem goal. Their source-backed
+sections remain below as historical evidence but do not feed the initial core
+verdict.
 
 ## Evidence labels
 
@@ -21,7 +26,7 @@ experiments. It is not a Linux support commitment.
 
 ## Backend capability map
 
-| Fenestra responsibility | Native Wayland | Native X11 | XWayland | Evidence state |
+| Capability or subsystem | Native Wayland | Native X11 | XWayland | Evidence state |
 | --- | --- | --- | --- | --- |
 | Conventional window | `xdg_toplevel` or `xdg_popup` | Core window plus ICCCM and EWMH | X11 request translated by compositor XWM | documented candidates |
 | Visual alpha | Premultiplied alpha surface and correct opaque region | ARGB visual plus Render and an active compositor | X11 alpha translated into Wayland composition | documented mechanism; experiment required |
@@ -33,19 +38,20 @@ experiments. It is not a Linux support commitment.
 | Frame pacing | `wl_surface.frame` callback | Present completion and idle events | X11 events translated through XWayland | documented candidates |
 | Presentation measurement | `presentation-time` when advertised | Present timing when supported | Depends on XWayland and compositor path | runtime-negotiated |
 | GPU buffer path | `linux-dmabuf` plus optional explicit sync | DRI3 plus Present | DRI3 import followed by XWayland composition | runtime-negotiated; experiment required |
-| Desktop capture | ScreenCast portal plus PipeWire | Root pixmap with MIT-SHM, Damage, and cursor metadata | Portal for the real desktop | documented candidate paths |
-| Individual window capture | Portal-selected source; direct protocols are staging | Composite named pixmap plus Damage | X11 windows only through X11 path | source-specific; experiment required |
+| Desktop capture | ScreenCast portal plus PipeWire | Root pixmap with MIT-SHM, Damage, and cursor metadata | Portal for the real desktop | deferred external ecosystem evidence |
+| Individual window capture | Portal-selected source; direct protocols are staging | Composite named pixmap plus Damage | X11 windows only through X11 path | deferred external ecosystem evidence |
 | Text input and IME | `text-input-v3` when advertised | XIM input context | XIM through XWayland | environment-specific |
 | Accessibility | AT-SPI provider tree | AT-SPI provider tree | AT-SPI provider tree | required integration |
 | Notifications | Portal or desktop notification server | Portal or desktop notification server | Same desktop services | capability-negotiated |
 | Global shortcuts | Portal where implemented | X11 grabs or portal, subject to policy | Do not assume native Xorg grab behavior | permission and environment dependent |
-| Audio graph | PipeWire nodes selected under session-manager policy | PipeWire nodes selected under session-manager policy | Same host media graph | permission and policy dependent |
+| Audio graph | PipeWire nodes selected under session-manager policy | PipeWire nodes selected under session-manager policy | Same host media graph | deferred external ecosystem evidence |
 
 ## Required backend separation
 
 Evidence state: documented foundation, architecture inference.
 
-Wayland, native X11, and XWayland require separate backend records:
+Native Wayland and X11 protocol paths require separate backend records. The X11
+path requires distinct native-Xorg and XWayland environment records:
 
 - Wayland clients discover globals and versions through `wl_registry`, then use
   compositor-owned protocols and object lifetimes.
@@ -140,7 +146,7 @@ Evidence state: documented contracts plus architecture inference.
   provide preference tranches, including a scanout preference.
 - A scanout tranche is not a guarantee of direct scanout.
 - Import success does not prove the absence of compositor, GPU, cross-adapter,
-  color-conversion, or encoder copies.
+  color-conversion, or external-consumer copies.
 - `create` permits recoverable import failure; `create_immed` can make a failure
   fatal to the protocol connection.
 - Syncobj associates acquire and release points from DRM timelines with a
@@ -154,11 +160,12 @@ must not duplicate synchronization already owned by EGL or Vulkan WSI.
 
 Evidence: SRC-0045, SRC-0052 to SRC-0055.
 
-## Wayland desktop capture
+## Deferred external ecosystem evidence: Wayland desktop capture
 
-Evidence state: documented contracts plus proposed baseline.
+Evidence state: retained documented contracts; product proposal deferred.
 
-The proposed portable baseline for desktop-managed Wayland capture is:
+A future external capture goal may evaluate this portable desktop-managed
+Wayland baseline:
 
 1. `CreateSession`.
 2. `SelectSources` using advertised source and cursor modes.
@@ -177,15 +184,15 @@ This path does not establish:
 - Direct capture of a Fenestra-owned render target.
 - Identical behavior across portal backends and desktops.
 
-The staging image-capture protocols remain experimental candidates. For a
-Fenestra-owned surface, the proposed primary experiment is to tee the renderer
-output before compositor submission, independently of desktop capture.
+The staging image-capture protocols remain future experimental candidates. The
+active core experiment instead exports a Fenestra-owned resource to a synthetic
+consumer independently of desktop capture.
 
 Evidence: SRC-0057, SRC-0058, SRC-0060 to SRC-0064.
 
-## PipeWire transport, audio, and backpressure
+## Deferred external ecosystem evidence: PipeWire, audio, and backpressure
 
-Evidence state: documented contracts plus proposed queue policy.
+Evidence state: retained documented contracts; queue policy deferred.
 
 - A consuming stream dequeues buffers and returns them for reuse by queueing
   them back to the stream.
@@ -200,7 +207,8 @@ Evidence state: documented contracts plus proposed queue policy.
 - PipeWire carries a media graph; the session manager owns selection and linking
   policy. Audio monitor-node visibility depends on policy and permissions.
 
-Proposed backpressure policy for EXP-0004:
+A future external media goal may test this retained EXP-0004 backpressure
+policy:
 
 - Hand work from the process callback to a bounded queue.
 - Return PipeWire buffers as soon as downstream ownership permits.
@@ -213,7 +221,7 @@ Proposed backpressure policy for EXP-0004:
 
 Evidence: SRC-0067 to SRC-0077.
 
-## Native X11 windowing and capture
+## Native X11 windowing and deferred capture evidence
 
 Evidence state: documented mechanisms, experiment required.
 
@@ -222,24 +230,28 @@ ICCCM and EWMH define client and window-manager conventions. Window types,
 keeps final policy. Override-redirect avoids normal management but loses normal
 desktop integration.
 
-Candidate mechanisms are:
+Active UI and owned-resource mechanisms are:
 
 - Premultiplied ARGB visual plus an active compositing manager for alpha.
 - SHAPE or XFixes input regions for pointer click-through.
+- DRI3 and Present for file-descriptor buffers, modifiers, fences, and
+  presentation events where the negotiated extension versions support them.
+
+Deferred native-capture mechanisms retained for a future goal are:
+
 - Root pixmap plus MIT-SHM and Damage for an Xorg desktop source, with cursor
   state obtained separately through XFixes.
 - Composite redirection, `NameWindowPixmap`, and Damage for an individual X11
   window. The named pixmap lifecycle must follow remap and resize.
-- DRI3 and Present for file-descriptor buffers, modifiers, fences, and
-  presentation events where the negotiated extension versions support them.
 
-Damage reports changed regions, not pixels. Core `GetImage` is not a universal
-capture fallback: window visibility, obscured regions, cursor inclusion, and
-cost must be validated.
+Damage reports changed regions, not pixels. In a future capture goal, the X11
+core-protocol `GetImage` request is not a universal fallback: window visibility,
+obscured regions, cursor inclusion, and cost require validation.
 
 An ordinary trusted X11 connection can have broad visibility and input power
-over other X clients. Capture and injection therefore require explicit security
-classification rather than inheriting the Wayland permission model.
+over other X clients. Future capture adapters and input-injection tests therefore
+require explicit security classification rather than inheriting the Wayland
+permission model.
 
 Evidence: SRC-0078 to SRC-0090.
 
@@ -315,8 +327,8 @@ The first probes should compare, not assume:
    separate security posture.
 3. XWayland as a test environment and translation boundary, never as a synonym
    for native Xorg or a fallback for native Wayland desktop capture.
-4. Portal plus PipeWire capture against direct owned-surface export and native
-   X11 capture, preserving separate source classes.
+4. Direct owned-surface export to a bounded synthetic consumer through DMA-BUF,
+   DRI3, shared-memory, or typed unsupported paths, preserving backend classes.
 5. Wayland text-input, X11 XIM, and AT-SPI against one authoritative Fenestra
    text and semantic model.
 
@@ -331,16 +343,16 @@ These are research hypotheses. Dependency and backend decisions remain open.
 - Outputs, transforms, integer or fractional scale, refresh, and hotplug events.
 - Buffer format, modifier, feedback tranche, synchronization mode, and pool size.
 - Presentation clock, flags, discarded frames, and observed copy behavior.
-- ScreenCast source and cursor modes, source type, mapping ID, and PipeWire
-  serial.
-- PipeWire, SPA, and WirePlumber versions; format, memory type, metadata, graph
-  rate, quantum, latency, and target identity.
-- Audio node, monitor source, sample layout, graph clock, and measured A/V skew.
 - For X11: vendor, release, native Xorg or XWayland, WM, compositor, and extension
   versions for Render, Composite, Damage, XFixes, SHAPE, MIT-SHM, RandR, XI2,
   Present, and DRI3.
 - Locale, IME, `XMODIFIERS`, AT-SPI runtime, assistive technology, notification
   server, and advertised notification capabilities.
+
+A future external capture or media goal adds ScreenCast source and cursor modes,
+mapping identity, PipeWire, SPA, WirePlumber, format and memory negotiation,
+audio nodes, media clocks, and A/V measurements to its separate environment
+record.
 
 ## Priority experiments
 
@@ -351,22 +363,21 @@ These are research hypotheses. Dependency and backend decisions remain open.
 3. Fractional scales of 125, 150, and 175 percent plus output transitions.
 4. SHM versus DMA-BUF, modifier, syncobj, buffer reuse, and multi-GPU behavior.
 5. Frame callback versus presentation feedback latency and observed copy ledger.
-6. Portal capture by source class, cursor mode, consent, restore, revocation,
-   backend, and sandbox.
-7. PipeWire MemFd and DMA-BUF handling, metadata, starvation, reconnection, and
-   bounded backpressure.
-8. Audio-node authorization and selection, clock correlation, and A/V drift.
-9. Direct export of owned Fenestra surfaces versus compositor recapture.
-10. Native Xorg and XWayland overlay, input, capture, coordinate, and security
-    comparison.
-11. Wayland IME and X11 XIM with IBus, Fcitx, complex scripts, compose, dead
-    keys, candidate placement, and password fields.
-12. AT-SPI behavior with Orca and Accerciser, including virtualization and bus
-    restart.
-13. Portal and direct notifications, capability degradation, and activation
-    after process exit.
-14. Screen lock, compositor or portal restart, permission revocation, Flatpak,
-    and hostile-client tests.
+6. Direct export of owned Fenestra surfaces versus bounded synthetic-consumer
+   copy fallback.
+7. Native Xorg and XWayland overlay, input, coordinate, resource-export, and security
+   comparison.
+8. EXP-0005 Wayland text-input and portal shortcuts plus X11 XIM and grabs with
+   IBus, Fcitx, complex scripts, compose, dead keys, and candidate placement.
+9. AT-SPI behavior with Orca and Accerciser, including virtualization and bus
+   restart.
+10. Portal and direct notifications, capability degradation, and activation
+   after process exit.
+11. Screen lock, compositor restart, permission revocation, Flatpak,
+   and hostile-client tests.
+
+Deferred EXP-0003 and EXP-0004 retain capture, audio, media-clock, backpressure,
+memory, and source-security matrices for a future external ecosystem goal.
 
 ## Open questions
 
@@ -377,11 +388,12 @@ These are research hypotheses. Dependency and backend decisions remain open.
 - Which wgpu or native path exposes DMA-BUF formats, modifiers, import, export,
   and synchronization without unstable internal coupling?
 - What is the bounded SHM and CPU-copy fallback for every required GPU path?
-- Which portal and PipeWire versions are affordable to support and test?
-- Is system or per-application audio a required Linux capability, and through
-  which permission and policy path?
 - Which X11 capabilities remain supported when the server is XWayland?
 - Which text index model can serve UTF-8 storage, grapheme editing, Wayland IME,
   XIM, and AT-SPI without torn state or ambiguous conversion?
 - Which notification behaviors are core, optional, degraded, or unavailable per
   package and desktop environment?
+
+Deferred questions ask which portal and PipeWire versions are affordable and
+whether a future external integration requires system or per-application audio
+through a supportable permission and policy path.

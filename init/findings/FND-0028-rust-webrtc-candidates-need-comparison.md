@@ -1,7 +1,9 @@
 # FND-0028: Rust WebRTC candidates need a control-loop comparison
 
 Status: complete
-Questions: RQ-0032, RQ-0033, RQ-0034, RQ-0037, RQ-0038, RQ-0050
+Scope disposition: retained external ecosystem evidence; implementation
+recommendations deferred by ADR-0001
+Questions: RQ-0032, RQ-0050
 Platform scope: cross-platform Rust WebRTC adapters
 Confidence: medium
 
@@ -11,8 +13,8 @@ str0m and webrtc-rs are maintained candidates at different integration levels.
 str0m is sans-I/O and documents explicit TWCC and GCC bandwidth estimation,
 while webrtc-rs provides an asynchronous PeerConnection layer and TWCC support
 but the inspected evidence does not establish a complete end-to-end congestion
-controller. EXP-0004 must compare ownership, interoperability, backpressure,
-shutdown, and recovery before either is selected.
+controller. A future EXP-0004 must compare ownership, interoperability,
+backpressure, shutdown, and recovery before either is selected.
 
 ## Evidence
 
@@ -35,11 +37,11 @@ signals, task cancellation, or recovery under a stalled encoder or network.
 - Additional webrtc-rs modules or revisions may provide a complete congestion
   controller not established by the inspected source set.
 - A lower-level API is not automatically faster, safer, or easier to recover.
-- No interoperability, impairment, memory, or long-run Fenestra run exists.
+- No interoperability, impairment, memory, or long-run external-integration run
+  exists.
 
 ## Architecture impact
 
-- Put both candidates behind the same encoded-access-unit and feedback contract.
-- Compare delay, jitter, loss, reordering, bandwidth steps, keyframe loss,
-  shutdown, restart, and backpressure in EXP-0004.
-- Record one congestion and pacing owner for every run.
+- A future external goal should put both candidates behind the same
+  encoded-access-unit and feedback contract, compare impairment and recovery in
+  EXP-0004, and record one congestion and pacing owner for every run.

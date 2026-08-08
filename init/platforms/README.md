@@ -45,8 +45,8 @@ Each capability records:
   sessions, locked and secure desktops, and relevant DWM and driver-model state.
 - Wayland on representative GNOME, KDE, and wlroots environments.
 - Native X11 with representative window managers and compositors.
-- XWayland as a separate environment for capture, scaling, input, global
-  coordinates, composition, and security.
+- XWayland as a separate compatibility environment for scaling, input, global
+  coordinates, composition, resource export, and security.
 - Native Linux host and sandboxed packaging where claimed.
 - Integrated, discrete, hybrid, and cross-adapter GPU configurations.
 - Mesa and proprietary driver families where claimed.
@@ -77,8 +77,11 @@ Each capability records:
 - Notifications, actions, activation after process exit, application identity,
   menus, status items, dialogs, file associations, startup, packaging, and
   sandbox interaction.
-- Microphone, system audio, application audio, device hotplug, and permission.
-- Window, monitor, region, owned-surface, and full-composition capture.
+- Owned offscreen and presentable-resource export, descriptor rights,
+  synchronization, cancellation, and device or consumer loss.
+
+Native capture, audio, encoding, and transport platform matrices are retained
+as deferred evidence and require a future external ecosystem goal.
 
 ## Early platform spikes
 
@@ -91,7 +94,8 @@ Each capability records:
    Cover caret, selection, live regions, dynamic mutation, virtualization, focus,
    candidate UI, reconversion, and reentrancy.
 4. DPI, scale, monitor hotplug, resize, suspend, and device-loss recovery.
-5. Permission-correct capture to a GPU frame and bounded fallback path.
+5. Safe owned-surface export to a synthetic local consumer with a bounded copy
+   fallback.
 6. Notification activation and identity across packaging models.
 
 ## Artifact categories
@@ -100,7 +104,7 @@ Each capability records:
 - Windows, Wayland, native X11, and XWayland API maps.
 - Windowing, transparency, overlay, and input-region findings.
 - Input, text, IME, global-shortcut, and accessibility matrices.
-- Capture and audio capability matrix linked to WS-08 evidence.
+- Owned-surface export capability matrix linked to WS-08 evidence.
 - Notification capability matrix.
 - Security, permission, identity, and packaging findings.
 - Desktop, compositor, hardware, driver, and CI test matrix.
@@ -108,5 +112,5 @@ Each capability records:
 
 No capability is marked supported until its record identifies a concrete path,
 minimum environment, detection, permission behavior, fallback, semantic limits,
-and reproducible evidence. Capture and audio conclusions also link to the
-corresponding WS-08 evidence.
+and reproducible evidence. Deferred capture and audio records cannot establish
+or block core support.

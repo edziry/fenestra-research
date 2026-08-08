@@ -7,6 +7,7 @@ until its evidence and reversal conditions are understood.
 
 | ID | Title | Questions | Status | Confidence | Supersedes |
 | --- | --- | --- | --- | --- | --- |
+| ADR-0001 | [Ratify the initial Fenestra product direction](ADR-0001-initial-product-direction.md) | RQ-0001 to RQ-0007, RQ-0019, RQ-0020, RQ-0026 to RQ-0034, RQ-0041, RQ-0042, RQ-0046, RQ-0049 to RQ-0054 | complete | high for product intent | none |
 
 ## Record template
 
