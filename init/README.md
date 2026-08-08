@@ -6,10 +6,10 @@ conclusions that justify whether and how the framework should be built.
 
 The central question is:
 
-> Can Fenestra provide an ergonomic HTML-like component model and CSS-inspired
-> styling while owning its UI tree, layout, rendering, native surfaces, and
-> system integrations on Windows and Linux, without becoming or embedding a
-> browser engine?
+> Can Fenestra provide external `.fen` and inline `ui!` component authoring, a
+> typed style DSL, high-churn reactive layout, and advanced 2D graphics while
+> owning its UI tree, renderer, native surfaces, and safe surface export on
+> Windows and Linux without becoming or embedding a browser engine?
 
 See [goal.md](goal.md) for the complete goal, boundaries, and exit criteria.
 
@@ -27,6 +27,10 @@ favorite renderer:
 4. Test the highest-risk assumptions with a minimal vertical slice before
    committing to public APIs.
 
+[ADR-0001](decisions/ADR-0001-initial-product-direction.md) records the ratified
+product direction. It fixes the research boundary but does not establish
+technical feasibility.
+
 The initial experiment proposal is in
 [experiments/EXP-0001-feasibility-spine.md](experiments/EXP-0001-feasibility-spine.md).
 
@@ -42,6 +46,10 @@ Sources and experiments are parallel evidence inputs. An experiment may also
 create a new question or disprove a finding. Decisions must link to the findings
 and evidence that support them. Negative results are retained.
 
+Risks and threats cross-cut this flow. The gate, risk, and threat-control
+matrices are the canonical reciprocal links among registers; they do not replace
+the evidence needed to change a status.
+
 ## Directory map
 
 | Path | Purpose |
@@ -56,13 +64,16 @@ and evidence that support them. Negative results are retained.
 | `workstreams.md` | Ordered research tracks and expected outputs |
 | `questions.md` | Initial question register and status vocabulary |
 | `evidence-ledger.md` | Traceability from feasibility gates to evidence and decisions |
+| `gate-traceability.md` | Gate crosswalk to requirements, risks, and threats |
+| `risk-register.md` | Risk statements, triggers, mitigation, and status |
+| `risk-traceability.md` | Risk crosswalk to questions, requirements, gates, and platforms |
 | `architecture/` | Architecture alternatives, diagrams, contracts, and recommendation |
 | `sources/` | Source records and evidence index |
 | `findings/` | Evidence-backed observations and comparisons |
 | `experiments/` | Reproducible probes, benchmarks, raw data, and results |
 | `platforms/` | Windows, Wayland, native X11, XWayland, and desktop capability research |
-| `capture-streaming/` | Capture, audio, frame sharing, encoding, and transport research |
-| `security/` | Threat models, trust boundaries, abuse cases, and security evidence |
+| `capture-streaming/` | Retained deferred evidence for a future capture and media goal |
+| `security/` | Threat models, control traceability, abuse cases, and security evidence |
 | `decisions/` | Architecture decision records |
 | `conclusions/` | Final synthesis and go, conditional-go, or no-go assessment |
 

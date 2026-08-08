@@ -1,32 +1,39 @@
 # Initial research ratification slate
 
-Status: proposed
+Status: active
+Ratification: product direction complete; environments and numeric budgets proposed
 Workstream: WS-00
-Questions: RQ-0001, RQ-0002, RQ-0041, RQ-0042
+Questions: RQ-0001, RQ-0002, RQ-0041, RQ-0042, RQ-0051 to RQ-0054
 Last updated: 2026-08-07
 
-This slate turns the open choices in
-[requirements-and-gates.md](requirements-and-gates.md) into one reviewable
-proposal. Nothing in this file is a product support promise until it is accepted
-and copied into the normative registers with a version and owner.
+This slate records the product constraints accepted in ADR-0001 and keeps the
+remaining environment, corpus, ownership, and numeric choices reviewable.
+Ratification defines what research must prove; it is not a product support
+promise or evidence that a feasibility gate has passed.
 
 Reference runs may validate probes before ratification. They cannot pass or fail
 a feasibility gate.
 
-## Decisions requested
+## Ratified product constraints
 
-| Area | Recommended research selection | If rejected |
+| Area | Ratified selection | Evidence still required |
 | --- | --- | --- |
-| Core product | Fenestra-drawn controls with native window, input, IME, and accessibility adapters | A hosted native-control architecture requires a separate scene and styling study |
-| Native-control escape hatch | Explicit hosted-control interop, never a transparent substitute for a Fenestra widget | Rejecting the escape hatch raises risk for specialized controls |
-| Authoring | Compare Rust macro, typed builder, bounded external markup, and hybrid routes against one typed IR | Selecting syntax now skips diagnostics, tooling, and build evidence |
-| Style scope | Typed bounded declarations, selected inheritance, states, tokens, Flexbox, Grid, intrinsic sizing, scrolling, and explicit positioning | A smaller subset must still satisfy UI-001; broader CSS triggers a scope review |
-| Core UI scenarios | UI-001, UI-002, WIN-001, RES-001, and DEV-001 are release-feasibility gates | Removing one narrows the definition of a credible native UI framework |
-| Capture architecture | CAP-001 and CAP-002 are architecture gates because owned-surface sharing must constrain the renderer early | Deferral allows a renderer decision that may make later capture expensive |
-| Optional adapters | WIN-002, WIN-003, SYS-001, CAP-003, CAP-004, MEDIA-001, and MEDIA-002 are Tier B targets | Promote individual rows only with their environment and CI cost |
-| Full composition | CAP-005 remains exploratory and platform-defined | Requiring it now expands permission and platform scope substantially |
-| Transport | Fenestra owns bounded frame and feedback adapters; a maintained stack owns selected transport mechanics and channel security, including DTLS-SRTP when WebRTC is used; the application or service owns applicable product signaling and authority | Moving transport mechanics into Fenestra or product authority into the transport stack requires a new goal and threat model |
-| Linux tiers | Wayland and native X11 are investigated as separate Tier A candidates; XWayland is a separate compatibility candidate | A narrower first release reduces CI cost but must be explicit |
+| Core product | Native application UI plus advanced 2D graphics, including highly reactive layouts and custom canvas content | Correctness, performance, accessibility, and sustainable ownership |
+| Controls | Fenestra-drawn and hosted native controls are explicit families; no silent substitution | Widget, composition, focus, semantics, and platform capability corpus |
+| Authoring | External `.fen` and inline Rust `ui!` share typed schemas, diagnostics, and runtime contracts | Exact grammar, source mapping, tooling, code generation, and workflow measurements |
+| Execution | Production UI is Rust AOT without a required browser, JavaScript runtime, or VM | Build, binary, reload, lifecycle, and optional-extension boundaries |
+| Style | A Fenestra-owned typed, component-scoped DSL linked to a specialized style program | Property schemas, matching, precedence, inheritance, layout, animation, and conformance cost |
+| Updates | Direct reactive property updates plus keyed reconciliation local to dynamic structural regions | Transaction ordering, relayout, invalidation, memory, and high-churn measurements |
+| Core scenarios | UI-001, UI-002, UI-003, GFX-001, WIN-001, CAP-001, RES-001, and DEV-001 | Exact fixtures, workloads, budgets, and environment results |
+| Platform families | Windows, native Wayland, and native X11 are separate Tier A targets; XWayland is separate compatibility coverage | Exact versions, desktops, compositors, packaging, hardware, and CI lanes |
+| Mobile horizon | Architecture is mobile-aware; Android and iOS implementation and support are deferred | Desktop-core assumption audit and later mobile research goal |
+| Media boundary | Core ends at a safe owned-surface lease; native capture and audio are separate external sources, and downstream media conversion, encoding, codecs, and transport are external | Surface export contract and external-boundary tests only |
+
+## Remaining WS-00 proposals
+
+The widget, text, environment, hardware, workload, and numeric-budget sections
+below remain proposed until their exact rows and accountable owners are fixed.
+Changing a ratified product constraint requires a superseding ADR.
 
 ## Proposed ownership roles
 
@@ -40,9 +47,9 @@ may remain owned only by `unassigned` when execution begins.
 | OWN-CORE | Authoring, components, style, layout, trees, invalidation, and scheduler |
 | OWN-TEXT | Text, editing, IME, input, semantics, and accessibility |
 | OWN-RENDER | Scene, raster, GPU, presentation, resources, and recovery |
-| OWN-WINDOWS | Windows backend, identity, notifications, capture, and platform tests |
-| OWN-LINUX | Wayland, native X11, XWayland, portals, desktop services, and platform tests |
-| OWN-MEDIA | Capture contracts, audio, encoding, backpressure, and media adapters |
+| OWN-WINDOWS | Windows UI backend, identity, notifications, resource export, and platform tests |
+| OWN-LINUX | Wayland, native X11, XWayland, desktop services, resource export, and platform tests |
+| OWN-ECOSYSTEM | Deferred capture, audio, encoding, and media research outside the core decision |
 | OWN-SECURITY | Threat model, privacy, permissions, shared resources, and abuse tests |
 | OWN-DELIVERY | Dependencies, licenses, build, packaging, CI, benchmarks, and releases |
 
@@ -50,7 +57,7 @@ After acceptance, replace every `unassigned` question, risk, experiment, and
 threat owner with one of these roles plus a named accountable person or
 automation owner.
 
-## Proposed web-semantics boundary
+## Proposed Fenestra language boundary
 
 The first conformance corpus should include:
 
@@ -58,11 +65,12 @@ The first conformance corpus should include:
 - Typed properties and event bindings.
 - Component state, stable identity, keys, conditional content, and repeated
   content.
-- A bounded declaration grammar with typed values.
+- A Fenestra-owned declaration grammar with registered typed properties.
+- Specialized construction and style programs linked by one typed schema.
 - Explicit inheritance for typography, color, direction, and named selected
   properties.
 - State styling for focus, hover, pressed, checked, disabled, and selected.
-- Theme tokens or typed variables.
+- Component-scoped parts, variants, and typed theme tokens.
 - Flexbox and Grid cases required by the conventional application fixture.
 - Min and max constraints, intrinsic sizing, baselines, overflow, scrolling,
   explicit positioned content, transforms, clipping, opacity, and Z order.
@@ -72,14 +80,15 @@ The first corpus should reject:
 
 - General HTML parsing or unknown-element recovery.
 - A public general-purpose DOM.
+- CSSOM, arbitrary string property bags, and token-stream substitution.
 - Floats, multicolumn layout, browser table layout, print layout, and arbitrary
   document flow unless a ratified scenario later requires them.
 - Browser selectors or pseudo-elements not named by the Fenestra contract.
 - Browser pixels as a conformance oracle.
 - Navigation, Web APIs, JavaScript, and arbitrary web content.
 
-This selection remains proposed until the style alternatives show its ownership
-and conformance cost.
+The ownership boundary is ratified. Its exact grammar and feature corpus remain
+proposed until the style study shows their conformance and maintenance cost.
 
 ## Proposed widget and semantic matrix
 
@@ -91,7 +100,8 @@ and conformance cost.
 - Single-line and multiline editable text.
 - Scroll view, selectable list, and virtualized list.
 - Menu or an explicitly defined keyboard-accessible command surface.
-- One custom-drawn application widget.
+- One custom-drawn application widget and one complex canvas widget.
+- One explicitly hosted native control with its real composition limits.
 
 ### Required semantic behavior
 
@@ -150,7 +160,7 @@ older builds remain separate from a serviced product tier.
 - XWayland rows paired with the selected Wayland environments and recorded
   independently from native X11.
 - Native host first, plus a Flatpak or equivalent sandbox row for portal,
-  notification, capture, and permission behavior.
+  notification, resource-export, and permission behavior.
 - A Weston or nested compositor reference lane may validate protocol mechanics
   but cannot establish desktop product support by itself.
 
@@ -177,9 +187,11 @@ lifecycle and fallback behavior, but do not establish GPU performance support.
 | Retained UI nodes | 250 | 5,000 | 100,000 |
 | Visible interactive nodes | 50 | 500 | 5,000 |
 | Simultaneous windows | 1 | 3 | 16 |
-| Localized mutations per frame | 1 | 50 | 5,000 |
+| Reactive writes per frame epoch | 1 | 100 | 10,000 |
+| Dynamic structural mutations per epoch | 1 | 25 | 2,500 |
 | Editable document | 1 KiB | 100 KiB | 5 MiB |
-| Owned video | 720p30 | 1080p60 | 4K60 plus resize and format changes |
+| Retained 2D primitives | 250 | 25,000 | 1,000,000 |
+| Exported surfaces in flight | 1 | 2 | 4 plus a stalled consumer |
 | Soak duration | 10 minutes | 2 hours | 12 hours |
 
 The workload generator must preserve semantic, text, and visual correctness.
@@ -199,11 +211,11 @@ workload unless a row says otherwise.
 | BUD-MEM-001 | Typical app steady state at or below 192 MiB host and 256 MiB attributable GPU memory; post-warm growth at or below 8 MiB over the two-hour soak |
 | BUD-BIN-001 | Stripped conventional core application at or below 35 MiB; optional adapter payloads reported separately |
 | BUD-POWER-001 | No numeric pass boundary until the owned hardware and measurement method are named; idle wakeups and utilization must still be recorded |
-| BUD-CAP-001 | For 1080p60 owned frames, acquire through encoder-input availability p95 at or below 16.7 ms and p99 at or below 33.3 ms |
-| BUD-STREAM-001 | Controlled local sender-input to receiver-present p95 at or below 100 ms, with impaired-network profiles judged against separately ratified recovery bounds |
-| BUD-QUEUE-001 | Interactive video holds no more than 3 frames or 50 ms of frame age, whichever is stricter; every queue also has byte limits |
-| BUD-AV-001 | Absolute A/V skew p95 at or below 20 ms and maximum at or below 40 ms after warmup, including the two-hour typical soak |
-| BUD-RECOVERY-001 | Surface recreation at or below 1 s, renderer device recovery at or below 3 s when recoverable, and no stale frame after permission revocation |
+| BUD-CAP-001 | Owned-surface export readiness p95 at or below one 60 Hz frame interval; exact start, end, copy, and wait boundaries remain pending |
+| BUD-STREAM-001 | Deferred with the external media goal; not a core verdict budget |
+| BUD-QUEUE-001 | Every core mailbox, frame queue, and exported-lease pool has explicit item, byte, and residence-time limits |
+| BUD-AV-001 | Deferred with the external media goal; not a core verdict budget |
+| BUD-RECOVERY-001 | Surface recreation at or below 1 s, renderer device recovery at or below 3 s when recoverable, and prompt invalidation of incompatible export leases |
 | BUD-BUILD-001 | Typical incremental edit to actionable result p95 at or below 2 s; structure or style reload at or below 500 ms when the route supports reload |
 
 Before acceptance, every boundary needs:
@@ -216,16 +228,20 @@ Before acceptance, every boundary needs:
 - whether OS, driver, network, and external-tool time is included;
 - an explicit failure boundary, not only a target.
 
-## Proposed decision outcome
+## Effect of this ratification
 
-Accepting this slate would not select crates or architecture. It would authorize:
+ADR-0001 fixes the product constraints above without selecting crates, exact
+grammar, storage, renderer, or algorithms. The remaining slate work authorizes:
 
-1. Versioning these values as WS-00 research baseline `v1`.
-2. Creating exact environment manifests.
-3. Running EXP-0001 and the early EXP-0005 model work.
+1. Versioning accepted environment, fixture, and budget rows as WS-00 baseline
+   `v1` when their owners and measurement boundaries are complete.
+2. Creating exact environment manifests for all Tier A and compatibility lanes.
+3. Preparing EXP-0001, EXP-0005, EXP-0006, and the focused DSL, graphics,
+   mobile-awareness, and drawn-control design-system probes without interpreting
+   pending numeric gates.
 4. Interpreting measurements against predeclared gates.
 5. Revising a budget only through a versioned decision that preserves previous
    raw results and explains the product tradeoff.
 
-Any rejected row should name its replacement, because leaving it unspecified
-keeps the corresponding feasibility gate open.
+Any rejected proposed row should name its replacement, because leaving it
+unspecified keeps the corresponding feasibility gate open.
